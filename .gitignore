@@ -71,3 +71,16 @@ footage/
 
 # Generated brag/composition working output (kept local only)
 brag-output/
+
+# Local drafts, media and personal files (kept local only)
+docs/copy/
+docs/*.mp3
+docs/*Transcript.txt
+field-guides/sanskaar-abc/Adorable Elephant Reading Hindi Book.png
+field-guides/sanskaar-abc/audio/Brag video - Sanskaar ABC.mp3
+images/Wispr Flow Analytics/
+influencer-clone/
+Prateek Mehta - Certificate of Completion.pdf
+Prateek Mehta Resume - Updated as of 9-10-2026.pdf
+resume/Prateek Resume 20-11-26.pdf
+resume/*[Ss]upervity*
