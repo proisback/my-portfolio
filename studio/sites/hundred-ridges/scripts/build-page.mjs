@@ -123,7 +123,7 @@ const py = (e) => r1(PH - ((e - E0) / (E1 - E0)) * PH);
 const profLine = 'M' + ROUTE.map((p) => `${r1((p.d / ROUTE_KM) * PW)} ${py(p.e)}`).join('L');
 const profArea = `${profLine}L${PW} ${PH}L0 ${PH}Z`;
 const hs = dayStats();
-const profCamps = CAMPS.map((c, i) => `<li class="scrub__camp${i === 0 ? ' is-first' : i === CAMPS.length - 1 ? ' is-last' : ''}${c.name === 'Hampta Pass' ? ' is-pass' : ''}" style="--x:${r1(c.f * 100)}%;--y:${r1(100 - ((c.e - E0) / (E1 - E0)) * 100)}%"><span class="scrub__name">${c.name}</span> <span class="scrub__alt">${num(c.e)} m</span></li>`).join('\n          ');
+const profCamps = CAMPS.map((c, i) => `<li class="scrub__camp${i === 0 ? ' is-first' : i === CAMPS.length - 1 ? ' is-last' : ''}${c.name === 'Hampta Pass' ? ' is-pass' : ''}${i > 0 && c.f - CAMPS[i - 1].f < 0.14 ? ' is-tight' : ''}" style="--x:${r1(c.f * 100)}%;--y:${r1(100 - ((c.e - E0) / (E1 - E0)) * 100)}%"><span class="scrub__name">${c.name}</span> <span class="scrub__alt">${num(c.e)} m</span></li>`).join('\n          ');
 const dayTicks = hs.map((d, i) => `<span class="scrub__day${d.f1 - d.f0 < 0.14 ? ' is-narrow' : ''}" style="--a:${r1(d.f0 * 100)}%;--b:${r1(d.f1 * 100)}%"><span class="scrub__day-w">Day </span>${i + 1}</span>`).join('');
 
 /* ---------- flagship day log ---------- */

@@ -444,14 +444,21 @@ $('#clearBtn').addEventListener('click', (e) => clearList(e.currentTarget));
 /* ------------------------------------------------------------------ */
 /* Layers: the back button closes the top one first                     */
 /* ------------------------------------------------------------------ */
-let skipPop = false;
+let skipPop = false, keepFocus = null;
 function pushLayer() { try { history.pushState({ vjLayer: 1 }, ''); } catch { /* history unavailable */ } }
-function dropLayer() { try { if (history.state?.vjLayer) { skipPop = true; history.back(); } } catch { /* nothing to drop */ } }
+function dropLayer() { try { if (history.state?.vjLayer) { skipPop = true; keepFocus = document.activeElement; history.back(); } } catch { /* nothing to drop */ } }
+// Stepping back onto an address with a #section makes the browser drop keyboard focus. Hand it back.
+function refocus() {
+  const k = keepFocus; keepFocus = null;
+  if (!k || k === document.body || !k.isConnected) return;
+  const put = () => { if (document.activeElement === document.body && k.isConnected) k.focus({ preventScroll: true }); };
+  put(); requestAnimationFrame(put); setTimeout(put, 80);
+}
 function closeLayers() {
   $$('dialog[open]').forEach((d) => d.dispatchEvent(new Event('cancel', { cancelable: true })));
   nav?.closeMenu(); nav?.closeDrawer(); nav?.closeSearch();
 }
-addEventListener('popstate', () => { if (skipPop) { skipPop = false; return; } closeLayers(); });
+addEventListener('popstate', () => { if (skipPop) { skipPop = false; refocus(); return; } closeLayers(); });
 // Wrap a kit promise (sheet or action sheet): one history entry while it is open.
 function layer(promise) { pushLayer(); return promise.then((v) => { dropLayer(); return v; }); }
 

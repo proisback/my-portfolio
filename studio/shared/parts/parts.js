@@ -461,11 +461,20 @@ let seen = 0, hn = 0
 const hid = () => { try { return (history.state || 0).pkLayer } catch { return 0 } }
 const mark = () => { try { seen = [history.length, history.state] } catch { seen = 0 } }
 // Our entry is on top and its layer is gone: step back over it (one at a time, checked each time).
+// Stepping back takes a moment, so a layer opened meanwhile waits in `after` for its own entry.
+let busy = 0, after = []
+function settle() {
+  busy = 0
+  trim()
+  if (!busy) for (const f of after.splice(0)) f()
+}
 function trim() {
   const t = hist[hist.length - 1]
   if (!t || !t.dead || hid() !== t.id) return
   hist.pop()
-  try { history.back(); return 1 } catch { /* nothing to take out */ }
+  try { history.back() } catch { return }
+  clearTimeout(busy)
+  return busy = setTimeout(settle, 500)
 }
 // The browser puts the page back where it was when the entry was made. Closing a layer should not move the page.
 let keep = 0
@@ -473,15 +482,19 @@ const hold = () => { keep = [scrollX, scrollY] }
 function track(d, close, off) {
   const t = { close }, base = seen
   if (off || d.dataset.pkHistory === 'off' || !base) return t
-  queueMicrotask(() => {
+  const push = () => {
     try {
-      if (!d.open || history.length !== base[0] || history.state !== base[1]) return
+      if (!d.open) return
       t.id = tok + ++hn
       t.url = location.href
       history.pushState({ pkLayer: t.id }, '')
       hist.push(t)
       mark()
     } catch { /* history is not available here: the layer still works */ }
+  }
+  queueMicrotask(() => {
+    try { if (history.length !== base[0] || history.state !== base[1]) return } catch { return }
+    busy ? after.push(push) : push()
   })
   return t
 }
@@ -492,7 +505,8 @@ addEventListener('popstate', () => {
   // A different address is a #link followed from inside a layer, which is not a Back.
   if (i >= 0 || (hist[0] && hist[0].url === location.href))
     for (const t of hist.splice(i + 1)) t.dead || (hold(), t.close(null))
-  trim()
+  clearTimeout(busy)
+  settle()
   if (keep) {
     const [left, top] = keep
     keep = 0

@@ -499,7 +499,7 @@ h2 { font-size: var(--t-2xl); }
 .err::before { content: '!'; flex: none; width: 1.15rem; height: 1.15rem; display: inline-grid; place-items: center; background: var(--rhodo-deep); color: var(--snow); font: 700 var(--t-xs)/1 var(--mono); margin-top: 0.1rem; }
 .rform__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
 .rform__status { font-size: var(--t-sm); color: var(--ink-soft); }
-.btn.is-busy .btn__label::after { content: ''; display: inline-block; width: 0.9em; height: 0.9em; margin-left: var(--s-3); vertical-align: -0.1em; border: 2px solid var(--snow); border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+.btn.is-busy .btn__label::after { content: ''; display: inline-block; width: 0.9em; height: 0.9em; margin-left: var(--s-3); vertical-align: -0.1em; border: 2px solid var(--snow); border-right-color: transparent; border-radius: 50%; animation: spin calc(var(--dur-max) * 2) linear infinite; }
 @keyframes spin { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .btn.is-busy .btn__label::after { animation: none; border-right-color: var(--snow); border-radius: 0; width: 0.5em; height: 0.5em; } }
 .senderr { background: var(--paper); border: var(--rule) solid var(--rhodo-deep); border-left-width: 6px; padding: var(--s-4); font-size: var(--t-sm); }
@@ -627,3 +627,25 @@ h2 { font-size: var(--t-2xl); }
 
 /* a short first day leaves no room for the word on a phone: the number stays */
 @media (max-width: 900px) { .scrub__day.is-narrow .scrub__day-w { display: none; } }
+/* tablets, and any screen where large text leaves the bar no spare room: the mark sits at the top of the
+   page under the bar instead of inside it, and the kit's menu button drops its word (workaround: at 768 px
+   the kit's "Menu" label ran under its own first item) */
+@media (min-width: 768px) and (max-width: 1099px), (min-width: 768px) and (max-width: 68.74em) {
+  .mast { top: 0; height: auto; padding: var(--s-4) var(--gutter); z-index: 5; }
+  [data-studio-nav][data-has-drawer] { --sn-bw: 44px; }
+  [data-studio-nav] .sn-burger > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* a camp close to the one before it keeps its marker but drops its words unless the strip is wide */
+.scrub__camp.is-tight .scrub__name, .scrub__camp.is-tight .scrub__alt { display: none; }
+@media (min-width: 1100px) { .walk-3d .scrub__camp.is-tight .scrub__name, .walk-3d .scrub__camp.is-tight .scrub__alt { display: inline; } }
+@media (orientation: landscape) and (max-height: 519px) and (min-width: 560px) {
+  /* the strip stays put while the day log scrolls beneath: nothing may show through or around it */
+  .scrub { box-shadow: 0 -2rem 0 var(--slate-deep); }
+  .scrub__readout { position: static; justify-content: flex-end; margin: 0; }
+  .scrub__plot { margin-top: var(--s-5); }
+}
+@media (orientation: landscape) and (max-height: 519px) and (min-width: 560px) { .scrub__plot { margin-top: var(--s-7); height: 5rem; } }
+/* the masthead strip overlaps the kit's menu button: only the mark itself takes clicks */
+.mast { pointer-events: none; }
+.mast__mark { pointer-events: auto; }

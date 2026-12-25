@@ -319,8 +319,11 @@ export function initEssayChart() {
     // The reading line: where a heading is when its passage has become the one being read.
     // Beside the text (wide screens) that is a little above the middle. Under a pinned
     // chart it is lower in what is left of the screen.
-    const line = pinnedOnTop ? top + (vh - top) * 0.6 : vh * 0.42;
-    const range = Math.max(90, Math.min(vh * 0.26, vh - line));
+    // The change is spread over a short stretch below the line, short enough that the passage
+    // above is still settled while it is being read.
+    const area = vh - top;
+    const line = pinnedOnTop ? top + area * 0.48 : vh * 0.42;
+    const range = pinnedOnTop ? Math.max(90, area * 0.24) : Math.max(90, Math.min(vh * 0.26, vh - line));
     let pos = 0;
     for (let i = 1; i < passages.length; i += 1) {
       pos += clamp01((line + range - passages[i].getBoundingClientRect().top) / range);

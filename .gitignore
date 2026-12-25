@@ -103,3 +103,4 @@ studio/**/tools/r2-real.cjs
 studio/**/tools/g.cjs
 studio/**/tools/g2.cjs
 studio/**/tools/g3.cjs
+studio/**/tools/check-reallife.mjs

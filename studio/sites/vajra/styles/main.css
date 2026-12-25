@@ -141,7 +141,7 @@ h3 { font-size: var(--fs-6); line-height: 1.1; }
 .stage__hud > div { padding: var(--s-2) var(--s-4); }
 .stage__hud > div + div { border-left: 1px solid var(--line); }
 .stage__hud dd { font: 500 var(--fs-2)/1.4 var(--mono); color: var(--paper); font-variant-numeric: tabular-nums; }
-@media (max-width: 959px) { .stage__hint { top: auto; bottom: var(--s-8); } }
+@media (max-width: 1279px) { .stage__hint { top: auto; bottom: calc(var(--s-8) + var(--s-3)); } }
 @media (max-width: 519px) { .stage__hint { display: none; } .stage__hud > div { padding-inline: var(--s-3); } }
 
 .steps__lede { margin-top: var(--s-4); max-width: 34rem; }

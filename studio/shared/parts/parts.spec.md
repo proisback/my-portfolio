@@ -1,6 +1,6 @@
 # Parts kit: test results
 
-Run on 2026-12-25 06:10 UTC with Playwright (Chromium) against `shared/parts/demo.html` on the shared dev server.
+Run on 2026-12-25 06:50 UTC with Playwright (Chromium) against `shared/parts/demo.html` on the shared dev server.
 
 - Phone context: 390 x 844, touch, mobile emulation. Long presses, drags and swipes are real touch sequences sent through the browser's input pipeline, not synthetic events. One exception: tapping a row of the wheel is a scripted click.
 - Desktop context: 1440 x 900, mouse and keyboard. The desktop rows carry the keyboard path for each interactive part (the keys are named in the row). A few secondary steps in those rows were pressed with the mouse: the search clear button, Clear rating, the banner's Try again, and the first star.
@@ -8,9 +8,9 @@ Run on 2026-12-25 06:10 UTC with Playwright (Chromium) against `shared/parts/dem
 
 ## Summary
 
-37 of 37 checks passed.
+52 of 52 checks passed.
 
-Sizes: source files gzip to 10852 bytes (parts.js) and 6443 bytes (parts.css). Minified the way the Vite build ships them (rolldown and lightningcss, measured in memory): 7121 bytes JS and 5199 bytes CSS gzipped. The size aim was under 9 KB JS and 5 KB CSS: the shipped JS is inside it, the CSS is about 0.2 KB over, and the unminified source is over on both.
+Sizes: Sizes: source files gzip to 11918 bytes (parts.js) and 6452 bytes (parts.css). Minified the way the Vite build ships them (rolldown and lightningcss, measured in memory): 7681 bytes JS and 5199 bytes CSS gzipped. The size aim was under 9 KB JS and 5 KB CSS: the shipped JS is inside it, the CSS is about 0.2 KB over, and the unminified source is over on both.
 
 ## Inputs
 
@@ -53,6 +53,21 @@ Sizes: source files gzip to 10852 bytes (parts.js) and 6443 bytes (parts.css). M
 | --- | --- | --- | --- |
 | Action sheet | phone | Tap opens a bottom sheet, Cancel is focused, Cancel returns focus, destructive choice works with undo | Pass |
 | Action sheet | desktop | Opens as an anchored menu, Escape cancels and returns focus, keyboard picks a choice | Pass |
+| Back button | phone | Sheet: Back closes it, the address and place on the page stay, focus returns to the button | Pass |
+| Back button | phone | Sheet: closing by the button, Escape or a tap outside takes the entry out again (same history position, page does not move) | Pass |
+| Back button | phone | Modal: Back closes it and resolves as cancelled; Escape leaves history where it was | Pass |
+| Back button | phone | Two layers: each has its own entry, Back closes the top one first; closing both at once leaves no entry behind | Pass |
+| Back button | phone | A #link followed inside the sheet works: the sheet closes, the page jumps there, Back undoes the jump in one press | Pass |
+| Back button | phone | Stays out of the way: a page that pushes its own entry (before or after the open call), history: false, data-pk-history="off", and a browser that refuses pushState | Pass |
+| Back button | phone | Action sheet: Back is Cancel (nothing is cleared), and picking an action leaves history where it was | Pass |
+| Back button | phone | One layer straight after another: the second opens while the first entry is still being taken out, and still gets its own entry | Pass |
+| Back button | desktop | Sheet: Back closes it, the address and place on the page stay, focus returns to the button | Pass |
+| Back button | desktop | Sheet: closing by the button, Escape or a tap outside takes the entry out again (same history position, page does not move) | Pass |
+| Back button | desktop | Modal: Back closes it and resolves as cancelled; Escape leaves history where it was | Pass |
+| Back button | desktop | Two layers: each has its own entry, Back closes the top one first; closing both at once leaves no entry behind | Pass |
+| Back button | desktop | A #link followed inside the sheet works: the sheet closes, the page jumps there, Back undoes the jump in one press | Pass |
+| Back button | desktop | Stays out of the way: a page that pushes its own entry (before or after the open call), history: false, data-pk-history="off", and a browser that refuses pushState | Pass |
+| Back button | desktop | One layer straight after another: the second opens while the first entry is still being taken out, and still gets its own entry | Pass |
 | Bottom sheet | phone | Rises to half height, drag up on the grabber expands, content scrolls without moving the sheet, drag down dismisses, outside tap and Escape close, focus returns | Pass |
 | Bottom sheet | desktop | Opens as a right side panel, Escape and the close button close it, focus returns | Pass |
 | Modal | phone | Opens as a true modal with a labelled title and inert page, Escape closes and returns focus, the answer comes back | Pass |
@@ -86,6 +101,8 @@ Sizes: source files gzip to 10852 bytes (parts.js) and 6443 bytes (parts.css). M
 - Keyboard context menu: Shift+F10 fired natively: true. When the browser under test does not turn that key into a `contextmenu` event, the test dispatches the event itself, so the kit's handling is covered but the browser's key mapping is not.
 - JavaScript off covers the parts that are plain HTML and CSS. Menus, search results and the dialog parts need script and do nothing without it.
 - Find-in-page opening a closed accordion panel relies on native `<details>` behaviour and was not automated.
+- Back button: run in Chromium with `page.goBack()`, which is the same history step as the phone's back button or gesture, but no real phone was used. History position is read from `navigation.currentEntry.index`; `history.length` is one higher after the first layer has been opened and closed, because the spent entry is still reachable with Forward. Two real integrating pages that keep their own entry (one pushes before the open call, one after) were probed read-only: one entry each, Back and Escape both return to the starting position.
+- On the phone context, a tap sent within about half a second of a scripted flick that dismissed the sheet was sometimes dropped by the browser (two runs in ten with the back-button code switched off, four in ten with it on; none in twelve after a 1.2 second pause, which the script now uses). Not tried on a real phone.
 - The Playwright pages replace the dev server's hot-reload client with a stub, because other work on the same server was reloading the page mid-test.
 
 ## Screenshots
