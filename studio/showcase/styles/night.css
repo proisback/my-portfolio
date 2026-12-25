@@ -1,0 +1,73 @@
+/* ---------- Night: Chart your route ---------- */
+.night {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: var(--section) 0 var(--s-6);
+  background: var(--night); color: var(--flap-ink); color-scheme: dark;
+}
+.night :focus-visible { outline-color: var(--lamp); }
+.night-sky {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 0% 62%, rgba(39, 48, 80, 0.75), transparent 70%),
+    radial-gradient(1px 1px at 12% 18%, rgba(244, 238, 221, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 27% 8%, rgba(244, 238, 221, 0.5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 41% 22%, rgba(244, 238, 221, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 58% 12%, rgba(244, 238, 221, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 73% 26%, rgba(244, 238, 221, 0.45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 66% 4%, rgba(255, 210, 122, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 92% 34%, rgba(244, 238, 221, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 6% 44%, rgba(244, 238, 221, 0.4), transparent 60%),
+    radial-gradient(1px 1px at 34% 40%, rgba(244, 238, 221, 0.35), transparent 60%),
+    radial-gradient(1px 1px at 81% 58%, rgba(244, 238, 221, 0.35), transparent 60%),
+    radial-gradient(1px 1px at 48% 66%, rgba(244, 238, 221, 0.3), transparent 60%);
+}
+.night-grid { row-gap: var(--s-7); align-items: end; }
+@media (min-width: 1001px) {
+  .night-copy { grid-column: 1 / span 6; }
+  .night-side { grid-column: 7 / -1; }
+}
+.night-title { font-size: var(--fs-hero); line-height: 0.98; letter-spacing: -0.03em; max-width: 7em; }
+.night-copy p { margin-top: var(--s-5); max-width: 30em; font-size: var(--fs-lg); line-height: 1.6; color: rgba(244, 238, 221, 0.82); }
+.night-copy .btn { margin-top: var(--s-6); }
+
+.night-side { display: grid; gap: var(--s-6); }
+.night-chart { width: 100%; height: auto; overflow: visible; }
+.nc-arc { stroke: rgba(244, 238, 221, 0.5); stroke-width: 1.5; stroke-dasharray: 5 6; }
+.nc-way path { fill: var(--night); stroke: var(--flap-ink); stroke-width: 1.5; stroke-linejoin: round; }
+.nc-end { fill: var(--lamp); }
+.nc-ring { stroke: var(--lamp); stroke-width: 1.5; opacity: 0.5; }
+.nc-plane { fill: var(--lamp); }
+.nc-text { fill: var(--flap-dim); }
+.night-list { display: grid; border-top: 1px solid var(--flap-rule); }
+.night-row {
+  display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: var(--s-3);
+  min-height: 64px; padding: var(--s-3) var(--s-1);
+  border-bottom: 1px solid var(--flap-rule);
+  text-decoration: none;
+}
+.night-k { font-size: var(--fs-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--flap-dim); }
+.night-v { min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.night-row > svg { color: var(--flap-dim); transition: transform var(--dur-micro) var(--ease-out); }
+.night-row:hover .night-v { color: var(--lamp); }
+.night-row:hover > svg { color: var(--lamp); transform: translate(2px, -2px); }
+
+.night-foot { margin-top: var(--s-9); display: grid; gap: var(--s-2); font-size: var(--fs-sm); color: rgba(244, 238, 221, 0.86); }
+.night-foot .mono { font-size: var(--fs-xs); line-height: 1.6; color: var(--flap-dim); max-width: 62em; }
+.runway-lights { display: flex; justify-content: space-between; align-items: center; height: 6px; margin-bottom: var(--s-6); }
+.runway-lights span {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--lamp); opacity: 0.7;
+}
+
+@media (max-width: 1000px) {
+  .night-chart { max-width: 480px; }
+  .night-row { grid-template-columns: 76px minmax(0, 1fr) auto; }
+  .runway-lights span:nth-child(n + 8) { display: none; }
+}
+
+@media (max-width: 520px) {
+  /* Label above value, so the email address stays on one line. */
+  .night-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--s-0); padding-block: var(--s-3); }
+  .night-k { grid-column: 1 / -1; }
+  .night-v { font-size: var(--fs-sm); }
+}

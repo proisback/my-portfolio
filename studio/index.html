@@ -3,18 +3,560 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I build sites like this. Six working demo sites by Prateek Mehta</title>
+<meta name="description" content="Six demo sites for six kinds of business. Every visual is drawn in code and every site has one tool that does real work for the buyer. See them, then plan your own.">
 <meta name="robots" content="noindex">
-<title>Demo sites</title>
+<meta name="theme-color" content="#F5EFE1">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="I build sites like this. Six working demo sites by Prateek Mehta">
+<meta property="og:description" content="Six demo sites for six kinds of business, each with visuals drawn in code and one tool that does real work for the buyer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F1A1D'/%3E%3Cpath transform='translate(4 4)' fill='%23F5C94C' d='M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./showcase/styles/main.css">
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-<h1>Demo sites (showcase page under construction)</h1>
-<ul>
-<li><a href="sites/aangan-27/">Aangan 27</a></li>
-<li><a href="sites/tapas-solar/">Tapas Solar</a></li>
-<li><a href="sites/fernhill/">Fernhill &amp; Co.</a></li>
-<li><a href="sites/studio-mitti/">Studio Mitti</a></li>
-<li><a href="sites/vajra/">Vajra Forge &amp; Flange</a></li>
-<li><a href="sites/hundred-ridges/">Hundred Ridges</a></li>
-</ul>
+<a class="skip-link" href="#manifest">Skip to the six demos</a>
+
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <symbol id="i-plane" viewBox="0 0 24 24"><path fill="currentColor" d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 9h10v11H9zM5 15V4h10"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18v12H3zM3 7l9 6 9-6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+</svg>
+
+<nav data-studio-nav aria-label="Page sections">
+  <ul>
+    <li><a href="#manifest" data-icon-anim="draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 10h16M4 14.5h16M9 5v14"/></svg><span>Demos</span></a></li>
+    <li><a href="#checks" data-icon-anim="draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>Basics</span></a></li>
+    <li><a href="#plan" data-icon-anim="draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c2-9 12-3 14-14"/><path d="M5 19h.01M19 5h.01M12 12h.01"/></svg><span>Plan</span></a></li>
+    <li><a href="#planner" data-icon-anim="bounce"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v4a1.5 1.5 0 0 0 0 3v4H3v-4a1.5 1.5 0 0 0 0-3z"/><path d="M15 7v11"/></svg><span>Brief</span></a></li>
+    <li><a href="#route" data-icon-anim="draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg><span>Talk</span></a></li>
+  </ul>
+</nav>
+
+<a class="page-id" href="https://proisback.github.io/my-portfolio/"><span class="top-mark" aria-hidden="true">PM</span><span>Prateek Mehta<span class="mono">Charter desk</span></span></a>
+
+<main id="main">
+
+<!-- 1. Hero: the claim, one demo in full view, and the board that changes it -->
+<section class="hero" id="top" data-nav-label="Top" aria-labelledby="hero-title">
+  <div class="wrap grid hero-grid">
+    <div class="hero-copy">
+      <h1 id="hero-title" class="hero-title" data-collapsing-title>I build sites like this.</h1>
+      <p class="hero-lede">Six sites for six kinds of business. On each one the visuals are drawn in code, and one tool does real work for the buyer before they ever call.</p>
+      <div class="hero-actions">
+        <a class="btn btn--marigold" href="#planner"><svg width="16" height="16" aria-hidden="true"><use href="#i-plane"/></svg><span>Chart your route</span></a>
+        <p class="hero-note">Six charter flights. All fictional businesses. All working.</p>
+      </div>
+    </div>
+
+    <a class="hero-shot shots" id="hero-shot" href="sites/aangan-27/" aria-label="Open the demo shown here">
+            <span class="shot shot--desk"><span class="shot-bar mono"><b id="hero-code">CH-01</b><span id="hero-name">Aangan 27</span><i>Opens the demo</i></span><span class="shot-pane"><img id="hero-desk" src="shots/aangan-27-desktop.webp" width="1200" height="750" fetchpriority="high" alt="Aangan 27 demo on a desktop screen, top of the page."></span></span>
+            <span class="shot shot--phone"><span class="shot-pane"><img id="hero-phone" src="shots/aangan-27-phone.webp" width="520" height="1125" fetchpriority="high" alt="Aangan 27 on a phone, scrolled to its home explorer."></span><span class="shot-cap mono" id="hero-cap">Tool: home explorer</span></span>
+    </a>
+
+    <nav class="board" aria-label="The six demo sites">
+      <p class="board-head mono"><span class="board-title"><svg width="14" height="14" aria-hidden="true"><use href="#i-plane"/></svg>Departures</span><span class="board-sub">Six charter flights</span></p>
+      <ol class="board-rows">
+          <li><a class="board-row is-on" href="sites/aangan-27/" data-slug="aangan-27" data-code="CH-01" data-name="Aangan 27" data-cap="home explorer"><span class="board-code mono">CH-01</span><span class="board-to">Aangan 27<small>Residential tower</small></span><span class="board-c3 mono">Home explorer</span><svg class="board-go" width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a class="board-row" href="sites/tapas-solar/" data-slug="tapas-solar" data-code="CH-02" data-name="Tapas Solar" data-cap="payback calculator"><span class="board-code mono">CH-02</span><span class="board-to">Tapas Solar<small>Rooftop solar installer</small></span><span class="board-c3 mono">Payback calculator</span><svg class="board-go" width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a class="board-row" href="sites/fernhill/" data-slug="fernhill" data-code="CH-03" data-name="Fernhill &amp; Co." data-cap="goal planner"><span class="board-code mono">CH-03</span><span class="board-to">Fernhill &amp; Co.<small>Fee-only financial planner</small></span><span class="board-c3 mono">Goal planner</span><svg class="board-go" width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a class="board-row" href="sites/studio-mitti/" data-slug="studio-mitti" data-code="CH-04" data-name="Studio Mitti" data-cap="budget estimator"><span class="board-code mono">CH-04</span><span class="board-to">Studio Mitti<small>Architecture and interiors</small></span><span class="board-c3 mono">Budget estimator</span><svg class="board-go" width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a class="board-row" href="sites/vajra/" data-slug="vajra" data-code="CH-05" data-name="Vajra Forge &amp; Flange" data-cap="flange configurator"><span class="board-code mono">CH-05</span><span class="board-to">Vajra Forge &amp; Flange<small>Manufacturer and exporter</small></span><span class="board-c3 mono">Configurator</span><svg class="board-go" width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a class="board-row" href="sites/hundred-ridges/" data-slug="hundred-ridges" data-code="CH-06" data-name="Hundred Ridges" data-cap="trek matcher"><span class="board-code mono">CH-06</span><span class="board-to">Hundred Ridges<small>Himalayan treks</small></span><span class="board-c3 mono">Trek matcher</span><svg class="board-go" width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      </ol>
+      <p class="board-foot">Every row opens that demo in this tab. The full <a href="#manifest">manifest is below</a>.</p>
+    </nav>
+  </div>
+</section>
+
+<!-- 2. Manifest -->
+<section class="manifest" id="manifest" data-nav-label="Demos" aria-labelledby="manifest-title" tabindex="-1">
+  <div class="wrap">
+    <header class="grid manifest-head">
+      <h2 id="manifest-title" class="h2">Charter manifest</h2>
+      <p class="manifest-intro">Six demo sites, each a single long page. The businesses are fictional and the enquiry forms send nothing. The drawings, the maths and the code are real, so open two and try to break them.</p>
+    </header>
+
+    <div class="manifest-body">
+      <div class="route" aria-hidden="true"><span class="route-plane"><svg width="18" height="18"><use href="#i-plane"/></svg></span></div>
+
+      <ol class="flights">
+        <li class="flight flight--lead" id="ch-01" data-flight>
+          <div class="flight-text">
+            <div class="flight-id">
+              <p class="flight-code mono">CH-01</p>
+              <h3 class="flight-name">Aangan 27</h3>
+              <p class="flight-kind">A residential tower</p>
+            </div>
+            <dl class="facts">
+              <div><dt class="mono">Drawn in code</dt><dd>A 3D tower that lights up at dusk.</dd></div>
+              <div><dt class="mono">Working tool</dt><dd>Floor and home explorer with an EMI estimate.</dd></div>
+            </dl>
+            <a class="open-link" href="sites/aangan-27/"><span>Open Aangan 27</span><svg width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a>
+          </div>
+          <a class="shots" href="sites/aangan-27/" tabindex="-1" aria-hidden="true">
+            <span class="shot shot--desk"><span class="shot-bar mono"><b>CH-01</b><span>sites/aangan-27</span><i>1440 x 900</i></span><span class="shot-pane"><img src="shots/aangan-27-desktop.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Aangan 27 demo on a desktop screen, top of the page."><svg class="sheet" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M92 132V34h56v98M92 52h56M92 70h56M92 88h56M92 106h56M106 34V20h28v14M56 132h128M120 20V10"/><path class="dim" d="M164 34v98M160 34h8M160 132h8"/></svg></span></span>
+            <span class="shot shot--phone"><span class="shot-pane"><img src="shots/aangan-27-phone.webp" width="520" height="1125" loading="lazy" decoding="async" alt="Aangan 27 on a phone, scrolled to its home explorer."></span><span class="shot-cap mono">Tool: home explorer</span></span>
+          </a>
+        </li>
+        <li class="flight flight--a" id="ch-02" data-flight>
+          <div class="flight-text">
+            <div class="flight-id">
+              <p class="flight-code mono">CH-02</p>
+              <h3 class="flight-name">Tapas Solar</h3>
+              <p class="flight-kind">A rooftop solar installer</p>
+            </div>
+            <dl class="facts">
+              <div><dt class="mono">Drawn in code</dt><dd>A rooftop and the sun's path across the day and the year.</dd></div>
+              <div><dt class="mono">Working tool</dt><dd>Bill-to-savings and payback calculator.</dd></div>
+            </dl>
+            <a class="open-link" href="sites/tapas-solar/"><span>Open Tapas Solar</span><svg width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a>
+          </div>
+          <a class="shots" href="sites/tapas-solar/" tabindex="-1" aria-hidden="true">
+            <span class="shot shot--desk"><span class="shot-bar mono"><b>CH-02</b><span>sites/tapas-solar</span><i>1440 x 900</i></span><span class="shot-pane"><img src="shots/tapas-solar-desktop.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Tapas Solar demo on a desktop screen, top of the page."><svg class="sheet" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M48 124l72-46 72 46M66 113v19h108v-19M96 100l24-15 24 15M104 106l16-10 16 10"/><path class="dim" d="M34 78a86 86 0 0 1 172 0"/><circle cx="170" cy="34" r="9"/></svg></span></span>
+            <span class="shot shot--phone"><span class="shot-pane"><img src="shots/tapas-solar-phone.webp" width="520" height="1125" loading="lazy" decoding="async" alt="Tapas Solar on a phone, scrolled to its payback calculator."></span><span class="shot-cap mono">Tool: payback calculator</span></span>
+          </a>
+        </li>
+        <li class="flight flight--b flight--phone" id="ch-03" data-flight>
+          <div class="flight-text">
+            <div class="flight-id">
+              <p class="flight-code mono">CH-03</p>
+              <h3 class="flight-name">Fernhill &amp; Co.</h3>
+              <p class="flight-kind">A fee-only financial planner</p>
+            </div>
+            <dl class="facts">
+              <div><dt class="mono">Drawn in code</dt><dd>A chart that draws itself as you read.</dd></div>
+              <div><dt class="mono">Working tool</dt><dd>Goal planner.</dd></div>
+            </dl>
+            <a class="open-link" href="sites/fernhill/"><span>Open Fernhill &amp; Co.</span><svg width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a>
+          </div>
+          <a class="shots" href="sites/fernhill/" tabindex="-1" aria-hidden="true">
+            <span class="shot shot--desk"><span class="shot-bar mono"><b>CH-03</b><span>sites/fernhill</span><i>1440 x 900</i></span><span class="shot-pane"><img src="shots/fernhill-desktop.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Fernhill and Co. demo on a desktop screen, top of the page."><svg class="sheet" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M52 26v102h150"/><path d="M52 118c44-4 82-22 146-84"/><path class="dim" d="M52 96h150M52 64h150M102 128V26M152 128V26"/><circle cx="198" cy="34" r="4"/></svg></span></span>
+            <span class="shot shot--phone"><span class="shot-pane"><img src="shots/fernhill-phone.webp" width="520" height="1125" loading="lazy" decoding="async" alt="Fernhill and Co. on a phone, scrolled to its goal planner."></span><span class="shot-cap mono">Tool: goal planner</span></span>
+          </a>
+        </li>
+        <li class="flight flight--a" id="ch-04" data-flight>
+          <div class="flight-text">
+            <div class="flight-id">
+              <p class="flight-code mono">CH-04</p>
+              <h3 class="flight-name">Studio Mitti</h3>
+              <p class="flight-kind">An architecture and interiors studio</p>
+            </div>
+            <dl class="facts">
+              <div><dt class="mono">Drawn in code</dt><dd>A house section that builds itself on scroll.</dd></div>
+              <div><dt class="mono">Working tool</dt><dd>Budget estimator.</dd></div>
+            </dl>
+            <a class="open-link" href="sites/studio-mitti/"><span>Open Studio Mitti</span><svg width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a>
+          </div>
+          <a class="shots" href="sites/studio-mitti/" tabindex="-1" aria-hidden="true">
+            <span class="shot shot--desk"><span class="shot-bar mono"><b>CH-04</b><span>sites/studio-mitti</span><i>1440 x 900</i></span><span class="shot-pane"><img src="shots/studio-mitti-desktop.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Studio Mitti demo on a desktop screen, top of the page."><svg class="sheet" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M50 132V72l70-42 70 42v60zM50 102h140M120 30v102M82 132v-18h18v18M140 102V84h30v18"/><path class="dim" d="M36 132h168M202 72v60M198 72h8M198 132h8"/></svg></span></span>
+            <span class="shot shot--phone"><span class="shot-pane"><img src="shots/studio-mitti-phone.webp" width="520" height="1125" loading="lazy" decoding="async" alt="Studio Mitti on a phone, scrolled to its budget estimator."></span><span class="shot-cap mono">Tool: budget estimator</span></span>
+          </a>
+        </li>
+        <li class="flight flight--b flight--phone" id="ch-05" data-flight>
+          <div class="flight-text">
+            <div class="flight-id">
+              <p class="flight-code mono">CH-05</p>
+              <h3 class="flight-name">Vajra Forge &amp; Flange</h3>
+              <p class="flight-kind">An industrial manufacturer and exporter</p>
+            </div>
+            <dl class="facts">
+              <div><dt class="mono">Drawn in code</dt><dd>A parametric 3D flange you can resize.</dd></div>
+              <div><dt class="mono">Working tool</dt><dd>Product configurator and quote builder.</dd></div>
+            </dl>
+            <a class="open-link" href="sites/vajra/"><span>Open Vajra Forge &amp; Flange</span><svg width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a>
+          </div>
+          <a class="shots" href="sites/vajra/" tabindex="-1" aria-hidden="true">
+            <span class="shot shot--desk"><span class="shot-bar mono"><b>CH-05</b><span>sites/vajra</span><i>1440 x 900</i></span><span class="shot-pane"><img src="shots/vajra-desktop.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Vajra Forge and Flange demo on a desktop screen, top of the page."><svg class="sheet" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><circle cx="120" cy="78" r="52"/><circle cx="120" cy="78" r="22"/><circle cx="120" cy="40" r="5"/><circle cx="153" cy="59" r="5"/><circle cx="153" cy="97" r="5"/><circle cx="120" cy="116" r="5"/><circle cx="87" cy="97" r="5"/><circle cx="87" cy="59" r="5"/><path class="dim" d="M56 78h128M120 14v128"/></svg></span></span>
+            <span class="shot shot--phone"><span class="shot-pane"><img src="shots/vajra-phone.webp" width="520" height="1125" loading="lazy" decoding="async" alt="Vajra Forge and Flange on a phone, scrolled to its flange configurator."></span><span class="shot-cap mono">Tool: flange configurator</span></span>
+          </a>
+        </li>
+        <li class="flight flight--dark" id="ch-06" data-flight>
+          <div class="flight-text">
+            <div class="flight-id">
+              <p class="flight-code mono">CH-06</p>
+              <h3 class="flight-name">Hundred Ridges</h3>
+              <p class="flight-kind">Himalayan treks</p>
+            </div>
+            <dl class="facts">
+              <div><dt class="mono">Drawn in code</dt><dd>Contour terrain with a camera that flies along the trail.</dd></div>
+              <div><dt class="mono">Working tool</dt><dd>Trek matcher.</dd></div>
+            </dl>
+            <a class="open-link" href="sites/hundred-ridges/"><span>Open Hundred Ridges</span><svg width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a>
+          </div>
+          <a class="shots" href="sites/hundred-ridges/" tabindex="-1" aria-hidden="true">
+            <span class="shot shot--desk"><span class="shot-bar mono"><b>CH-06</b><span>sites/hundred-ridges</span><i>1440 x 900</i></span><span class="shot-pane"><img src="shots/hundred-ridges-desktop.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Hundred Ridges demo on a desktop screen, top of the page."><svg class="sheet" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M30 112c26-34 52-58 84-58s52 22 96 6M44 126c30-30 48-46 72-46s50 18 92 8M92 70c8-12 18-18 30-18s22 6 30 16"/><path class="dim" d="M24 138c40-22 70-34 98-34s58 10 94 4"/><path d="M122 52l6 10h-12z"/></svg></span></span>
+            <span class="shot shot--phone"><span class="shot-pane"><img src="shots/hundred-ridges-phone.webp" width="520" height="1125" loading="lazy" decoding="async" alt="Hundred Ridges on a phone, scrolled to its trek matcher."></span><span class="shot-cap mono">Tool: trek matcher</span></span>
+          </a>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 3. What every site gets -->
+<section class="checks" id="checks" data-nav-label="Included" aria-labelledby="checks-title" tabindex="-1">
+  <div class="wrap grid">
+    <header class="checks-head">
+      <h2 id="checks-title" class="h2">What every site gets</h2>
+      <p>Six things, on every project, whatever the size. Each one comes with a way to check it yourself on the demos above.</p>
+      <svg class="checks-art" viewBox="0 0 280 150" role="img" aria-label="A drawn page shown twice: first as text alone, then with its drawing filled in.">
+        <path d="M8 8h116v134H8zM156 8h116v134H156z"/>
+        <path class="t" d="M22 28h62M22 42h88M22 52h80M22 62h84M22 122h40"/>
+        <path class="t" d="M170 28h62M170 42h88M170 52h80M170 62h84M170 122h40"/>
+        <path class="d" d="M22 76h88v34H22z"/>
+        <path class="f" d="M170 76h88v34h-88z"/>
+        <path class="l" d="M178 104l18-16 14 9 20-17 20 12"/>
+        <path class="a" d="M130 75h20m-6-5 6 5-6 5"/>
+      </svg>
+      <p class="checks-art-cap mono">Text first. The drawing arrives after.</p>
+    </header>
+    <ul class="checklist">
+      <li class="check">
+        <span class="check-box" aria-hidden="true"><svg width="18" height="18"><use href="#i-tick"/></svg></span>
+        <div class="check-body"><h3>Readable before anything loads</h3><p>Every word is in the page itself, so search engines, screen readers and slow phones get all of it. The drawings arrive afterwards.</p></div>
+        <p class="check-try"><span class="mono">Try it</span> Open a demo on a slow connection. The words are there before the scene is.</p>
+      </li>
+      <li class="check">
+        <span class="check-box" aria-hidden="true"><svg width="18" height="18"><use href="#i-tick"/></svg></span>
+        <div class="check-body"><h3>Drawings made for one business, not stock photos</h3><p>The tower, the rooftop, the flange and the terrain are drawn in code for that one business. Nobody else has the same picture.</p></div>
+        <p class="check-try"><span class="mono">Try it</span> Look for a photograph on any of the six. There is none.</p>
+      </li>
+      <li class="check">
+        <span class="check-box" aria-hidden="true"><svg width="18" height="18"><use href="#i-tick"/></svg></span>
+        <div class="check-body"><h3>One tool that answers the buyer's first question</h3><p>A calculator, explorer or matcher that works before anyone has to call, with every starting number on show.</p></div>
+        <p class="check-try"><span class="mono">Try it</span> Change an assumption. The result moves with it.</p>
+      </li>
+      <li class="check">
+        <span class="check-box" aria-hidden="true"><svg width="18" height="18"><use href="#i-tick"/></svg></span>
+        <div class="check-body"><h3>Designed for the phone first</h3><p>The narrow layout is designed first and the wide one grows from it, so the phone version is never the afterthought.</p></div>
+        <p class="check-try"><span class="mono">Try it</span> Open one on your phone. Nothing scrolls sideways.</p>
+      </li>
+      <li class="check">
+        <span class="check-box" aria-hidden="true"><svg width="18" height="18"><use href="#i-tick"/></svg></span>
+        <div class="check-body"><h3>Works on old phones and for people who switch motion off</h3><p>Visitors who ask their device for less motion get fades and a still drawing. Devices that cannot draw 3D get a drawn fallback, never an empty box.</p></div>
+        <p class="check-try"><span class="mono">Try it</span> Switch on "reduce motion" in your phone's settings and reload.</p>
+      </li>
+      <li class="check">
+        <span class="check-box" aria-hidden="true"><svg width="18" height="18"><use href="#i-tick"/></svg></span>
+        <div class="check-body"><h3>No tracking of your visitors</h3><p>The demos carry no analytics and no advertising scripts. Fonts ship with the site and nothing is fetched from another company.</p></div>
+        <p class="check-try"><span class="mono">Try it</span> Open a demo in Safari or Brave and look at the privacy report. It lists no trackers.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4. Flight plan -->
+<section class="plan" id="plan" data-nav-label="Plan" aria-labelledby="plan-title" tabindex="-1">
+  <div class="wrap">
+    <header class="grid plan-head">
+      <h2 id="plan-title" class="h2">Flight plan</h2>
+      <p>How a project runs, in five legs. You see a written direction before any design, and a private link to the real site while it is being built.</p>
+    </header>
+
+    <ol class="legs">
+      <li class="leg">
+        <p class="leg-code mono">Leg 1</p>
+        <h3>First call</h3>
+        <p>Thirty minutes. You tell me who buys from you and what a good enquiry looks like. I ask what the site must make happen.</p>
+      </li>
+      <li class="leg">
+        <p class="leg-code mono">Leg 2</p>
+        <h3>Written direction</h3>
+        <p>One page before any pixels: who the site is for, the path a visitor takes, the type and the colour. You approve it or we change it.</p>
+      </li>
+      <li class="leg">
+        <p class="leg-code mono">Leg 3</p>
+        <h3>Build</h3>
+        <p>I build the real site, not mockups. You get a private link and watch it fill in.</p>
+      </li>
+      <li class="leg">
+        <p class="leg-code mono">Leg 4</p>
+        <h3>Two rounds of review</h3>
+        <p>You mark what is wrong on the live link. I fix it. Then we do that once more.</p>
+      </li>
+      <li class="leg">
+        <p class="leg-code mono">Leg 5</p>
+        <h3>Launch and handover</h3>
+        <p>The site goes live on your domain. All the code is yours, with notes on how to change the copy.</p>
+      </li>
+    </ol>
+
+    <div class="grid sizes">
+      <div class="sizes-head">
+        <h3 class="h3">Three sizes of project</h3>
+        <p>Pick by how much the site has to say. Each demo above is the first size. The durations are estimates, confirmed in writing after a first call.</p>
+      </div>
+      <div class="sizes-chart" role="table" aria-label="Project sizes and how long each takes">
+        <div class="sizes-axis mono" role="row"><span role="columnheader" class="sizes-axis-label">Size</span><span role="columnheader" class="weeks"><i>Wk 1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i></span></div>
+        <div class="size" role="row">
+          <div class="size-text" role="cell"><h4>One long page</h4><p>One scroll, one story, one tool.</p></div>
+          <div class="size-bar" role="cell" style="--from:0;--solid:2;--maybe:0"><span class="bar"></span><span class="bar-label mono">About 2 weeks</span></div>
+        </div>
+        <div class="size" role="row">
+          <div class="size-text" role="cell"><h4>Up to five pages</h4><p>A home page with the tool, plus pages such as services, work and contact.</p></div>
+          <div class="size-bar" role="cell" style="--from:0;--solid:3;--maybe:1"><span class="bar"></span><span class="bar-label mono">About 3 to 4 weeks</span></div>
+        </div>
+        <div class="size" role="row">
+          <div class="size-text" role="cell"><h4>A full story site</h4><p>Several stories, a larger drawn scene and a deeper tool.</p></div>
+          <div class="size-bar" role="cell" style="--from:0;--solid:5;--maybe:1"><span class="bar"></span><span class="bar-label mono">About 5 to 6 weeks</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="grid faq">
+      <div class="faq-head">
+        <h3 class="h3">Questions owners ask</h3>
+        <p>Short answers. The long ones belong on the first call.</p>
+      </div>
+      <div class="faq-list" data-pk-accordion>
+        <details class="pk-acc" name="faq">
+          <summary>Who owns the site when it is done?</summary>
+          <div class="pk-acc-body"><p>You do. At launch all the code is handed over, with notes on how to change the copy yourself.</p></div>
+        </details>
+        <details class="pk-acc" name="faq">
+          <summary>What do you need from me?</summary>
+          <div class="pk-acc-body"><p>Thirty minutes for the first call, a clear idea of who buys from you, and feedback within two working days during the two review rounds. The timings on this page assume that.</p></div>
+        </details>
+        <details class="pk-acc" name="faq">
+          <summary>Where will the site live?</summary>
+          <div class="pk-acc-body"><p>On your own domain. Where it is hosted goes into the written direction, so it is agreed before any build starts.</p></div>
+        </details>
+        <details class="pk-acc" name="faq">
+          <summary>Do the demo forms send anything?</summary>
+          <div class="pk-acc-body"><p>No. The six businesses are fictional and their enquiry forms stop at the confirmation screen. The planner on this page sends nothing either: you copy or email the brief yourself.</p></div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Route planner -->
+<section class="planner" id="planner" data-nav-label="Planner" aria-labelledby="planner-title" tabindex="-1">
+  <div class="wrap">
+    <header class="grid planner-head">
+      <h2 id="planner-title" class="h2">Route planner</h2>
+      <p>Five choices make a brief I can answer properly. It is assembled in your browser as you go and kept only in this tab until you close it. Nothing is sent until you send it yourself.</p>
+    </header>
+
+    <div class="grid planner-grid">
+      <form class="rp" id="rp" novalidate onsubmit="return false" data-focus-mode>
+        <fieldset class="rp-set">
+          <legend><span class="rp-n mono">1</span>What kind of business is it?</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="kind" value="realestate"><span>Property and real estate</span></label>
+            <label class="chip"><input type="radio" name="kind" value="energy"><span>Solar, energy and home services</span></label>
+            <label class="chip"><input type="radio" name="kind" value="finance"><span>Finance and advisory</span></label>
+            <label class="chip"><input type="radio" name="kind" value="design"><span>Architecture and interiors</span></label>
+            <label class="chip"><input type="radio" name="kind" value="industrial"><span>Manufacturing and export</span></label>
+            <label class="chip"><input type="radio" name="kind" value="travel"><span>Travel and hospitality</span></label>
+            <label class="chip"><input type="radio" name="kind" value="other"><span>Something else</span></label>
+          </div>
+          <div class="field field--inline">
+            <label for="rp-biz">Business name or one line about it <span class="opt">(optional)</span></label>
+            <input id="rp-biz" name="biz" type="text" maxlength="80" autocomplete="organization" dir="auto">
+          </div>
+        </fieldset>
+
+        <fieldset class="rp-set">
+          <legend><span class="rp-n mono">2</span>What must the site make happen?</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="goal" value="Enquiries"><span>Enquiries</span></label>
+            <label class="chip"><input type="radio" name="goal" value="Bookings"><span>Bookings</span></label>
+            <label class="chip"><input type="radio" name="goal" value="Quote requests"><span>Quote requests</span></label>
+            <label class="chip"><input type="radio" name="goal" value="Site visits"><span>Site visits</span></label>
+            <label class="chip"><input type="radio" name="goal" value="Sign-ups"><span>Sign-ups</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="rp-set">
+          <legend><span class="rp-n mono">3</span>Which tool would help your buyer?</legend>
+          <div class="chips chips--tools">
+            <label class="chip"><input type="radio" name="tool" value="calculator"><span>Calculator<small>What will it cost or save?</small></span></label>
+            <label class="chip"><input type="radio" name="tool" value="explorer"><span>Explorer<small>What is available?</small></span></label>
+            <label class="chip"><input type="radio" name="tool" value="configurator"><span>Configurator<small>Build it to my spec.</small></span></label>
+            <label class="chip"><input type="radio" name="tool" value="matcher"><span>Matcher<small>Which one suits me?</small></span></label>
+            <label class="chip"><input type="radio" name="tool" value="planner"><span>Planner<small>How do I get there?</small></span></label>
+            <label class="chip"><input type="radio" name="tool" value="unsure"><span>Not sure<small>We pick it on the call.</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="rp-set">
+          <legend><span class="rp-n mono">4</span>How big is the project?</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="size" value="page"><span>One long page<small>About 2 weeks</small></span></label>
+            <label class="chip"><input type="radio" name="size" value="five"><span>Up to five pages<small>About 3 to 4 weeks</small></span></label>
+            <label class="chip"><input type="radio" name="size" value="story"><span>A full story site<small>About 5 to 6 weeks</small></span></label>
+            <label class="chip"><input type="radio" name="size" value="unsure"><span>Not sure yet<small>I will check all three</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="rp-set">
+          <legend><span class="rp-n mono">5</span>When do you want to launch?</legend>
+          <div class="rp-when">
+            <div class="field">
+              <label for="rp-date">Target launch date</label>
+              <input id="rp-date" name="date" type="date" aria-describedby="rp-date-err">
+              <p class="err" id="rp-date-err" hidden></p>
+            </div>
+            <div class="assume">
+              <p id="rp-lead-line">Assumes <b id="rp-lead-say">1 week</b> for the first call and the written direction before the build starts. <button type="button" class="link-btn" id="rp-lead-toggle" aria-expanded="false" aria-controls="rp-lead-field" hidden>Change</button></p>
+              <div class="field" id="rp-lead-field">
+                <label for="rp-lead">Weeks before the build starts</label>
+                <input id="rp-lead" name="lead" type="number" min="0" max="12" step="1" value="1" inputmode="numeric" aria-describedby="rp-lead-err">
+                <p class="err" id="rp-lead-err" hidden></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="runway" id="runway" aria-live="polite">
+            <p class="runway-verdict" id="runway-verdict" data-state="empty">Pick a target date and the planner checks it against the size you chose.</p>
+            <div class="runway-chart" id="runway-chart" hidden>
+              <div class="runway-track">
+                <span class="rw-lead" id="rw-lead"></span>
+                <span class="rw-build" id="rw-build"></span>
+                <span class="rw-maybe" id="rw-maybe"></span>
+                <span class="rw-flag" id="rw-flag"><i class="mono">Your date</i></span>
+              </div>
+              <p class="runway-ends mono"><span>Today</span><span id="rw-end"></span></p>
+              <p class="runway-key mono"><span><i class="k k-lead"></i>Before the build</span><span><i class="k k-build"></i>Build and review</span><span><i class="k k-maybe"></i>If it runs long</span></p>
+            </div>
+            <p class="hint"><b>Estimate only. Dates are confirmed in writing after a first call.</b> It uses the durations in the flight plan, which include both review rounds, and assumes feedback from you within two working days.</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="rp-set rp-set--you">
+          <legend><span class="rp-n mono">+</span>Who is it from? <span class="opt">(optional)</span></legend>
+          <div class="rp-when">
+            <div class="field">
+              <label for="rp-name">Your name</label>
+              <input id="rp-name" name="name" type="text" maxlength="80" autocomplete="name" dir="auto">
+            </div>
+            <div class="field">
+              <label for="rp-email">Your email</label>
+              <input id="rp-email" name="email" type="email" maxlength="254" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-describedby="rp-email-err">
+              <p class="err" id="rp-email-err" hidden></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="rp-notes">Anything I should know</label>
+            <textarea id="rp-notes" name="notes" rows="3" maxlength="400" dir="auto" aria-describedby="rp-notes-count"></textarea>
+            <p class="hint" id="rp-notes-count">Up to 400 characters.</p>
+          </div>
+          <div class="hp" aria-hidden="true">
+            <label for="rp-site">Leave this field empty</label>
+            <input id="rp-site" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+        </fieldset>
+
+        <p class="rp-reset" hidden><button type="button" class="link-btn" id="rp-reset"><svg width="16" height="16" aria-hidden="true"><use href="#i-undo"/></svg>Start over</button><span>Clears every answer. You can undo it straight after.</span></p>
+
+        <noscript><p class="rp-nojs">The planner needs JavaScript to assemble the brief. Without it, send me the five answers by email using the button beside this form.</p></noscript>
+
+        <div class="brief-bar" id="brief-bar">
+          <span class="mono" id="bar-count">0 of 5 set</span>
+          <button type="button" class="btn btn--ink btn--sm" id="bar-open" aria-haspopup="dialog"><span>View brief</span></button>
+        </div>
+      </form>
+
+      <aside class="brief" id="brief-home" aria-labelledby="brief-title">
+        <div class="ticket" id="ticket">
+          <div class="ticket-top mono"><span id="brief-title">Your brief</span><span class="ticket-count" id="brief-count">0 of 5 route points set</span></div>
+          <pre class="ticket-text mono" id="brief-text" tabindex="0" aria-label="The brief as plain text">Charter brief for Prateek Mehta
+
+Business: not chosen yet
+The site must bring in: not chosen yet
+Tool for the buyer: not chosen yet
+Size: not chosen yet
+Target launch: not set
+
+Pick a kind of business to start. Every choice lands here.</pre>
+          <div class="ticket-match" id="brief-match" hidden>
+            <p class="mono">Closest flights to compare</p>
+            <ul id="brief-match-list"></ul>
+          </div>
+          <div class="ticket-actions">
+            <a class="btn btn--marigold" id="brief-mail" href="mailto:prateek.milestoneindia@gmail.com?subject=Charter%20brief%20from%20the%20showcase&amp;body=Business%3A%20%0AThe%20site%20must%20bring%20in%3A%20%0ATool%20for%20the%20buyer%3A%20%0ASize%3A%20%0ATarget%20launch%3A%20"><svg width="16" height="16" aria-hidden="true"><use href="#i-mail"/></svg><span>Email this brief</span></a>
+            <button class="btn btn--line" type="button" id="brief-copy" disabled><svg width="16" height="16" aria-hidden="true"><use href="#i-copy"/></svg><span data-label>Copy brief</span></button>
+          </div>
+          <p class="ticket-status" id="brief-status" role="status" aria-live="polite"></p>
+          <p class="ticket-fine">Both buttons work at any point. "Email this brief" opens your own mail app with the brief filled in.</p>
+        </div>
+        <p class="brief-alt">Prefer to talk it through? <a class="text-link" href="https://calendly.com/iamprateekbm/get-in-touch-with-prateek" rel="noopener">Book a 30-min intro</a></p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Honest note -->
+<section class="honest" id="made" data-nav-label="How these are made" aria-labelledby="honest-title">
+  <div class="wrap">
+    <div class="grid honest-grid">
+      <h2 id="honest-title" class="mono honest-label">How these are made</h2>
+      <p class="honest-text">I design and build these with Claude Code, then check every screen myself. The portfolio that sent you here was made the same way.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- 7. Night call to action -->
+<footer class="night" id="route" data-nav-label="Contact" aria-labelledby="night-title">
+  <div class="night-sky" aria-hidden="true"></div>
+  <div class="wrap grid night-grid">
+    <div class="night-copy">
+      <h2 id="night-title" class="night-title">Chart your route</h2>
+      <p>Open two demos. If one of them is close to what your business needs, send the brief or book a call. I reply to set up a first call, not with a sales deck.</p>
+      <a class="btn btn--marigold btn--lg" href="#planner"><svg width="16" height="16" aria-hidden="true"><use href="#i-plane"/></svg><span>Open the route planner</span></a>
+    </div>
+    <div class="night-side">
+    <svg class="night-chart" viewBox="0 0 480 190" role="img" aria-label="A drawn route from brief to live, with five waypoints for the five legs of the flight plan.">
+      <path class="nc-arc" d="M24 164 Q 230 -50 456 112" fill="none"/>
+      <g class="nc-way">
+        <path d="M24 156 l7 12 h-14 z"/>
+        <path d="M128.25 72.5 l7 12 h-14 z"/>
+        <path d="M235 36 l7 12 h-14 z"/>
+        <path d="M344.25 46.5 l7 12 h-14 z"/>
+      </g>
+      <circle class="nc-end" cx="456" cy="112" r="7"/>
+      <circle class="nc-ring" cx="456" cy="112" r="15" fill="none"/>
+      <g class="nc-plane" transform="translate(402 78.5) rotate(118)"><path transform="translate(-12 -12)" d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></g>
+      <g class="nc-text" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12" letter-spacing="1.2">
+        <text x="14" y="184">BRIEF</text>
+        <text x="142" y="98">DIRECTION</text>
+        <text x="218" y="70">BUILD</text>
+        <text x="322" y="80">REVIEW</text>
+        <text x="442" y="146">LIVE</text>
+      </g>
+    </svg>
+    <ul class="night-list">
+      <li><a class="night-row" href="mailto:prateek.milestoneindia@gmail.com?subject=A%20site%20like%20the%20demos"><span class="night-k mono">Email</span><span class="night-v">prateek.milestoneindia@gmail.com</span><svg width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      <li><a class="night-row" href="https://calendly.com/iamprateekbm/get-in-touch-with-prateek" rel="noopener"><span class="night-k mono">Call</span><span class="night-v">Book a 30-min intro</span><svg width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      <li><a class="night-row" href="https://proisback.github.io/my-portfolio/"><span class="night-k mono">Portfolio</span><span class="night-v">Back to the flight</span><svg width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+    </ul>
+    </div>
+  </div>
+  <div class="wrap night-foot">
+    <div class="runway-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <p>Designed and built by Prateek with Claude Code.</p>
+    <p class="mono">Aangan 27, Tapas Solar, Fernhill &amp; Co., Studio Mitti, Vajra Forge &amp; Flange and Hundred Ridges are fictional businesses made for these demos.</p>
+  </div>
+</footer>
+
+
+<dialog class="pk-sheet pk-anim" id="brief-sheet" aria-labelledby="sheet-title">
+  <div class="pk-sheet-head">
+    <button type="button" class="pk-grab" aria-label="Resize the brief panel"></button>
+    <h2 class="pk-sheet-title" id="sheet-title">Your brief so far</h2>
+    <button type="button" class="pk-x" data-pk-close aria-label="Close the brief"></button>
+  </div>
+  <div class="pk-sheet-body" id="sheet-body"></div>
+</dialog>
+
+<script type="module" src="./showcase/src/main.js"></script>
 </body>
 </html>

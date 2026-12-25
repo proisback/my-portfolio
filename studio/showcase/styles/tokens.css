@@ -1,0 +1,83 @@
+/* Showcase tokens. Copied from the portfolio (site/src/styles/tokens.css) so the
+   page reads as the same hand, then extended with a spacing scale. */
+:root {
+  /* Paper */
+  --paper: #F5EFE1;
+  --paper-2: #EFE6D3;
+  --paper-3: #E6DBC4;
+  --ivory: #FDFBF4;
+
+  /* Ink */
+  --ink: #1F1A1D;
+  --ink-2: #5A524B;
+  --ink-3: #6B6358;
+  --rule: rgba(31, 26, 29, 0.16);
+  --rule-strong: rgba(31, 26, 29, 0.78);
+  --hair: rgba(31, 26, 29, 0.08);
+
+  /* Blueprint */
+  --blue: #22304A;
+  --blue-2: rgba(34, 48, 74, 0.62);
+  --blue-3: rgba(34, 48, 74, 0.28);
+  --grid: rgba(34, 48, 74, 0.07);
+  --grid-strong: rgba(34, 48, 74, 0.13);
+
+  /* Marigold */
+  --marigold: #F5C94C;
+  --marigold-deep: #8F6400;   /* text-safe on paper (4.6:1) */
+  --marigold-shade: #C98A12;  /* button edge only, never text */
+  --marigold-soft: #FFF0B3;
+
+  /* Night */
+  --night: #12172A;
+  --night-2: #1B2238;
+  --night-3: #273050;
+  --flap: #0E1220;
+  --flap-ink: #F4EEDD;
+  --flap-dim: rgba(244, 238, 221, 0.66);
+  --flap-rule: rgba(244, 238, 221, 0.13);
+  --lamp: #FFD27A;
+
+  /* States: red is the only extra hue, and only for stop. Success uses the blueprint blue. */
+  --error: #9C2B1F;
+  --error-soft: #F6DAD2;
+
+  /* Type */
+  --font: 'Sora Variable', 'Sora', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --fs-2xs: 0.75rem;    /* 12 px: labels only, never sentences */
+  --fs-xs: 0.875rem;    /* 14 px: the smallest size a sentence is set in */
+  --fs-sm: 0.9375rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+  --fs-2xl: clamp(1.9rem, 1.4rem + 2vw, 2.8rem);
+  --fs-3xl: clamp(2.3rem, 1.5rem + 3.4vw, 4.25rem);
+  --fs-hero: clamp(2.75rem, 1.2rem + 5.2vw, 5.5rem);
+
+  /* Space: every gap on the page comes from this scale */
+  --s-0: 2px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --max: 1320px;        /* one 12-column grid for every section */
+  --section: clamp(64px, 9vw, 128px);
+
+  /* Shape: three radii. Dots and lamps are circles, nothing else is. */
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r: 16px;
+
+  /* Elevation: one soft lift, used on paper objects only */
+  --lift: 0 1px 0 var(--hair), 0 24px 48px -26px rgba(34, 48, 74, 0.38);
+
+  /* Motion lives in studio/shared/motion.css (--dur-in, --dur-out, --dur-micro, --ease-out). */
+}

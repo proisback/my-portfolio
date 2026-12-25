@@ -1,0 +1,123 @@
+/* ---------- Hero: the claim on the left, one demo in full view on the right,
+   and the departures board as the control that changes it ---------- */
+.hero {
+  position: relative; overflow-x: clip;
+  padding: var(--s-5) 0 var(--s-9);
+  background-image:
+    linear-gradient(var(--grid-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: center top;
+}
+/* The grid fades out before the manifest so the rules there read cleanly. */
+.hero::after {
+  content: ''; position: absolute; inset: auto 0 0 0; height: 96px; pointer-events: none;
+  background: linear-gradient(transparent, var(--paper));
+}
+.hero-grid { row-gap: var(--s-6); align-items: start; }
+
+/* Who this is. On wide screens it sits in the left of the bar and scrolls away
+   with the page, which is when the bar's own title takes its place. */
+.page-id {
+  display: flex; align-items: center; gap: var(--s-3); width: fit-content; min-height: 44px; margin: var(--s-3) var(--gutter) 0;
+  text-decoration: none; font-weight: 600; font-size: var(--fs-sm); line-height: 1.25;
+}
+.page-id > span:last-child { display: grid; }
+.page-id .mono { font-weight: 400; font-size: var(--fs-2xs); color: var(--ink-2); letter-spacing: 0.08em; text-transform: uppercase; }
+.page-id:hover { color: var(--blue); }
+/* Below 1024 the five items need the whole bar, so the identity stays in the page. */
+@media (min-width: 1024px) {
+  .page-id { position: absolute; z-index: 901; top: var(--s-2); left: var(--edge); margin: 0; }
+}
+.top-mark {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-xs);
+  background: var(--ink); color: var(--marigold);
+  font-weight: 700; font-size: var(--fs-sm); letter-spacing: -0.02em;
+}
+.hero-title { font-size: var(--fs-hero); line-height: 1; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance; }
+.hero-lede { margin-top: var(--s-5); max-width: 31em; font-size: var(--fs-lg); line-height: 1.55; }
+.hero-actions { margin-top: var(--s-5); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-5); }
+.hero-note { flex: 1 1 14em; font-size: var(--fs-xs); line-height: 1.5; color: var(--ink-2); }
+
+/* The capture. On wide screens the frame runs off the right edge of the window. */
+.hero-shot { padding-bottom: 20%; }
+.hero-shot .shot--phone { right: var(--s-4); width: 24%; }
+.hero-shot .shot-pane { background-size: cover; background-position: top center; }
+
+/* ---------- Departures board ---------- */
+.board {
+  --cols: 88px minmax(0, 1fr) 18px;
+  position: relative;
+  padding: var(--s-3) var(--s-3) var(--s-2);
+  border-radius: var(--r-sm);
+  background: var(--night);
+  color: var(--flap-ink); color-scheme: dark;
+  box-shadow: inset 0 0 0 1.5px var(--flap), var(--lift);
+}
+.board :focus-visible { outline-color: var(--lamp); }
+.board-head {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--s-4);
+  padding: var(--s-1) var(--s-2) var(--s-3);
+  font-size: var(--fs-2xs); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.board-title { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--flap-ink); font-weight: 500; }
+.board-title svg { transform: rotate(45deg); }
+.board-sub { color: var(--flap-dim); }
+.board-rows { display: grid; gap: var(--s-1); }
+.board-row {
+  position: relative;
+  display: grid; grid-template-columns: var(--cols); align-items: center; column-gap: var(--s-4);
+  min-height: 48px; padding: var(--s-1) var(--s-3) var(--s-1) var(--s-4);
+  background-color: var(--flap); border-radius: var(--r-xs); text-decoration: none;
+  /* hinge notches at both ends, where a split-flap row folds */
+  background-image: linear-gradient(var(--night), var(--night)), linear-gradient(var(--night), var(--night));
+  background-size: 8px 2px; background-repeat: no-repeat; background-position: left center, right center;
+}
+.board-row::before {
+  content: ''; position: absolute; left: 0; top: var(--s-2); bottom: var(--s-2); width: 3px; background: var(--marigold); opacity: 0;
+}
+.board-code { color: var(--flap-dim); font-weight: 500; font-size: var(--fs-sm); letter-spacing: 0.12em; }
+.board-to { display: grid; font-weight: 600; font-size: var(--fs-md); line-height: 1.25; }
+.board-to small { font-weight: 400; font-size: var(--fs-xs); color: var(--flap-dim); }
+.board-c3 { display: none; font-size: var(--fs-xs); line-height: 1.4; color: var(--flap-dim); }
+.board-go { color: var(--flap-dim); }
+.board-row.is-on, .board-row:hover, .board-row:focus-visible { background-color: var(--night-2); }
+.board-row.is-on::before, .board-row:hover::before, .board-row:focus-visible::before { opacity: 1; }
+.board-row.is-on .board-code, .board-row:hover .board-code { color: var(--lamp); }
+.board-row.is-on .board-go, .board-row:hover .board-go { color: var(--flap-ink); }
+.board-row:active { background-color: var(--night-3); }
+.board-foot { padding: var(--s-3) var(--s-2) var(--s-1); font-size: var(--fs-xs); line-height: 1.5; color: var(--flap-dim); }
+.board-foot a { display: inline-block; color: var(--flap-ink); text-underline-offset: 3px; padding-block: var(--s-3); margin-block: calc(-1 * var(--s-3)); }
+.board-foot a:hover { color: var(--lamp); }
+
+/* One load moment, played once: the rows settle in, top to bottom. 250 ms each,
+   from 95 percent with a fade, and never in the way of reading. */
+@keyframes row-in { from { opacity: 0; transform: translateY(8px) scale(var(--scale-from)); } }
+.board-rows li { animation: row-in var(--dur-in) var(--ease-out) both; }
+.board-rows li:nth-child(2) { animation-delay: 30ms; }
+.board-rows li:nth-child(3) { animation-delay: 60ms; }
+.board-rows li:nth-child(4) { animation-delay: 90ms; }
+.board-rows li:nth-child(5) { animation-delay: 120ms; }
+.board-rows li:nth-child(6) { animation-delay: 150ms; }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes row-in { from { opacity: 0; } }
+  .board-rows li { animation-delay: 0ms !important; }
+}
+
+@media (min-width: 560px) {
+  .board { --cols: 88px minmax(0, 1.25fr) minmax(0, 1fr) 18px; }
+  .board-c3 { display: block; }
+}
+@media (min-width: 1001px) {
+  .hero-copy { grid-column: 1 / span 6; grid-row: 1; }
+  .board { grid-column: 1 / span 6; grid-row: 2; }
+  .hero-shot { grid-column: 7 / -1; grid-row: 1 / span 2; margin-top: var(--s-2); }
+  .hero-shot .shot--desk { width: calc(100% + var(--edge) + var(--s-9)); }
+  .hero-shot .shot--phone { right: 0; width: 27%; }
+}
+@media (min-width: 1001px) and (max-width: 1180px) {
+  .board { --cols: 88px minmax(0, 1fr) 18px; }
+  .board-c3 { display: none; }
+}

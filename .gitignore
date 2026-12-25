@@ -88,3 +88,18 @@ resume/*[Ss]upervity*
 # Sellable process documents and working files for the studio demos (kept out of the public repo)
 deliverables/
 studio/dist/
+
+# Builder working notes (kept out of the public repo)
+studio/**/NOTES.md
+
+# Studio: builders' scratch output and internal test scripts (kept out of the public repo)
+studio/**/tools/out/
+studio/**/tools/*.pid
+studio/**/tools/*.log
+studio/**/tools/patch-r2-*.py
+studio/**/tools/reallife.cjs
+studio/**/tools/real.cjs
+studio/**/tools/r2-real.cjs
+studio/**/tools/g.cjs
+studio/**/tools/g2.cjs
+studio/**/tools/g3.cjs

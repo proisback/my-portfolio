@@ -1,0 +1,214 @@
+/* ---------- Charter manifest: ruled rows, not cards. Three row types:
+   a full-width lead, four alternating rows (two led by the phone), and a
+   dark closing row that runs edge to edge. ---------- */
+.manifest { padding: var(--s-8) 0 0; }
+.manifest-head { row-gap: var(--s-5); align-items: end; margin-bottom: var(--s-9); }
+.manifest-intro { max-width: 34em; color: var(--ink-2); font-size: var(--fs-lg); line-height: 1.55; }
+
+.manifest-body { position: relative; }
+
+/* The route: a dashed track in the left margin. The plane is position: sticky,
+   so it rides the scroll with no script, and drags a flown line behind it. */
+.route { display: none; position: absolute; left: -32px; top: 0; bottom: 0; width: 20px; overflow: clip; }
+.route::before {
+  content: ''; position: absolute; left: 9px; top: 0; bottom: 0; width: 2px;
+  background: repeating-linear-gradient(var(--blue-3) 0 6px, transparent 6px 12px);
+}
+.route-plane {
+  position: sticky; top: 46vh; z-index: 1;
+  display: grid; place-items: center; width: 20px; height: 22px;
+  color: var(--blue); background: var(--paper);
+}
+.route-plane svg { transform: rotate(180deg); }
+.route-plane::before {
+  content: ''; position: absolute; left: 9px; bottom: 100%; width: 2px; height: 30000px;
+  background: var(--blue);
+}
+
+.flight {
+  position: relative;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); row-gap: var(--s-7); align-items: start;
+  padding: var(--s-5) 0 var(--s-8);
+  scroll-margin-top: var(--s-9);
+}
+.flight > * { grid-column: 1 / -1; }
+/* The rule runs out to the route, and each row is a waypoint on it. */
+.flight::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1.5px; background: var(--ink); }
+.flight::before {
+  content: ''; display: none; position: absolute; z-index: 2; left: -28px; top: -6px; width: 12px; height: 12px;
+  background: var(--paper); border: 1.5px solid var(--ink); transform: rotate(45deg);
+}
+.flight.is-passed::before { background: var(--blue); }
+
+.flight-code { font-size: var(--fs-sm); font-weight: 500; letter-spacing: 0.14em; color: var(--ink-2); }
+.flight-name { margin-top: var(--s-3); font-size: var(--fs-3xl); letter-spacing: -0.025em; line-height: 1.02; }
+.flight-kind { margin-top: var(--s-3); font-size: var(--fs-lg); color: var(--ink-2); }
+
+.facts { margin: var(--s-5) 0 var(--s-4); border-top: 1px solid var(--rule); max-width: 32em; }
+.facts > div {
+  display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: var(--s-1) var(--s-4); align-items: baseline;
+  padding: var(--s-3) 0; border-bottom: 1px solid var(--rule);
+}
+.facts dt { font-size: var(--fs-2xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); }
+.facts dd { font-size: var(--fs-md); line-height: 1.45; }
+
+/* ---------- The capture pair ---------- */
+.shots { position: relative; z-index: 3; display: block; padding-bottom: 22%; text-decoration: none; color: var(--ink); }
+.shot { display: block; background: var(--ivory); border: 1.5px solid var(--ink); }
+.shot--desk { border-radius: var(--r-sm); overflow: hidden; box-shadow: var(--lift); transition: transform var(--dur-micro) var(--ease-out); }
+.shots:hover .shot--desk { transform: translateY(-4px); }
+.shot-bar {
+  display: flex; align-items: center; gap: var(--s-3);
+  padding: var(--s-2) var(--s-3); border-bottom: 1.5px solid var(--ink);
+  font-size: var(--fs-2xs); letter-spacing: 0.06em; color: var(--ink-2); white-space: nowrap;
+}
+.shot-bar b { font-weight: 500; color: var(--ink); letter-spacing: 0.12em; }
+.shot-bar span { overflow: hidden; text-overflow: ellipsis; }
+.shot-bar i { margin-left: auto; font-style: normal; }
+/* The phone shows the working tool. It hangs off the lower right corner, clear of the demo's headline. */
+.shot--phone {
+  position: absolute; right: 3%; bottom: 0; width: 25%;
+  padding: var(--s-1); border-radius: var(--r);
+  box-shadow: var(--lift);
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+.shots:hover .shot--phone { transform: translateY(-8px); }
+.shot--phone .shot-pane { border-radius: var(--r-sm); overflow: hidden; }
+.shot-cap {
+  position: absolute; right: -1.5px; bottom: calc(100% + var(--s-1)); padding: var(--s-1) var(--s-2);
+  background: var(--ink); color: var(--ivory); border-radius: var(--r-xs);
+  font-size: var(--fs-2xs); letter-spacing: 0.06em; line-height: 1.4;
+  width: max-content; max-width: min(70vw, 24em);
+}
+
+/* Pane: a blueprint sheet sits behind every capture, so a missing image still
+   looks intended. The same sheet is the "before" state of the reveal. */
+.shot-pane, .shot-pane::before {
+  --sheet: var(--blue);
+  background:
+    linear-gradient(rgba(244, 238, 221, 0.1) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, rgba(244, 238, 221, 0.1) 1px, transparent 1px) 0 0 / 20px 20px,
+    var(--sheet);
+}
+.shot-pane { position: relative; display: block; isolation: isolate; overflow: hidden; aspect-ratio: 1200 / 750; }
+.shot--phone .shot-pane { aspect-ratio: 520 / 1125; }
+.shot-pane img {
+  position: relative; width: 100%; height: 100%; object-fit: cover; object-position: top center;
+  font-family: var(--mono); font-size: var(--fs-2xs); color: rgba(244, 238, 221, 0.8);
+}
+.shot-pane img.is-missing { visibility: hidden; }
+
+/* Blueprint to colour. --dev runs 0 to 1 as the row crosses the viewport: the
+   sheet, with that demo's own line drawing on it and a ghost of the finished
+   page beneath, pulls off to the right behind a marigold line and leaves the
+   capture in full colour. Scrubbed by the scroll, so it has no duration. */
+.shot-pane::before {
+  --sheet: rgba(34, 48, 74, 0.9);
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  -webkit-backdrop-filter: grayscale(1) contrast(1.2); backdrop-filter: grayscale(1) contrast(1.2);
+  clip-path: inset(0 0 0 calc(var(--dev, 1) * 100%));
+}
+.sheet {
+  position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none;
+  fill: none; stroke: rgba(244, 238, 221, 0.8); stroke-width: 1.5px; stroke-linejoin: round; stroke-linecap: round;
+  clip-path: inset(0 0 0 calc(var(--dev, 1) * 100%));
+}
+.sheet * { vector-effect: non-scaling-stroke; }
+.sheet .dim { stroke: rgba(244, 238, 221, 0.4); stroke-dasharray: 5 5; }
+.shot-pane img.is-missing ~ .sheet { clip-path: none; }
+.shot-pane::after {
+  content: ''; position: absolute; z-index: 3; top: 0; bottom: 0; width: 3px; transform: translateX(-50%); pointer-events: none;
+  left: calc(var(--dev, 1) * 100%);
+  background: var(--marigold);
+  opacity: calc(var(--dev, 1) * (1 - var(--dev, 1)) * 60);
+}
+.dev-on [data-flight] { --dev: 0; }
+
+/* ---------- Row types (narrow layout first) ---------- */
+/* Lead: the capture comes first and the text is its caption. */
+.flight--lead .shots { grid-row: 1; }
+/* Phone-led rows: the tool is the picture, the page stands behind it. */
+.flight--phone .shots { padding-bottom: 8%; }
+.flight--phone .shot--desk { width: 80%; margin-top: 12%; }
+.flight--phone .shot--phone { top: var(--s-6); bottom: auto; right: 0; width: 36%; }
+/* The last row lands at night and runs edge to edge. */
+.flight--dark {
+  z-index: 4; padding-block: var(--s-8);
+  background: var(--night); color: var(--flap-ink); color-scheme: dark;
+  box-shadow: 0 0 0 100vmax var(--night); clip-path: inset(0 -100vmax);
+}
+.flight--dark::before, .flight--dark::after { display: none; }
+.flight--dark :focus-visible { outline-color: var(--lamp); }
+.flight--dark .flight-code, .flight--dark .flight-kind, .flight--dark .facts dt { color: var(--flap-dim); }
+.flight--dark .facts, .flight--dark .facts > div { border-color: var(--flap-rule); }
+.flight--dark .shots { padding-bottom: 0; }
+.flight--dark .shot { border-color: var(--flap); }
+.flight--dark .shot-bar { background: var(--night-2); color: var(--flap-dim); border-color: var(--flap); }
+.flight--dark .shot-bar b { color: var(--flap-ink); }
+.flight--dark .shot--phone { background: var(--night-2); bottom: var(--s-4); }
+.flight--dark .shot-cap { background: var(--flap-ink); color: var(--ink); }
+.flight--dark .open-link:hover, .flight--dark .open-link:active { color: var(--lamp); }
+
+@media (max-width: 520px) {
+  .facts > div { grid-template-columns: minmax(0, 1fr); }
+  /* On phones the label hangs under the phone frame, outside the desktop capture, so it can never sit on a demo's headline. */
+  .shots { margin-bottom: var(--s-6); }
+  .shot-cap { bottom: auto; top: calc(100% + var(--s-1)); max-width: 60vw; }
+  .flight--dark .shots { padding-bottom: 22%; }
+  .flight--dark .shot--phone { bottom: 0; }
+  .shot-bar i { display: none; }
+  .shot--phone { width: 30%; border-radius: var(--r-sm); padding: var(--s-0); }
+  .shot--phone .shot-pane { border-radius: var(--r-xs); }
+  .flight--phone .shot--phone { width: 40%; }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .shots { max-width: 680px; }
+}
+
+@media (min-width: 1001px) {
+  .manifest { padding-top: var(--s-9); }
+  .manifest-head h2 { grid-column: 1 / span 6; }
+  .manifest-intro { grid-column: 7 / -1; }
+
+  .flight { padding: var(--s-6) 0 var(--s-9); row-gap: var(--s-6); }
+  .flight-text { padding-top: var(--s-2); }
+
+  /* A rows: text left, capture right, running a little past the column. */
+  .flight--a .flight-text, .flight--dark .flight-text { grid-column: 1 / span 5; grid-row: 1; }
+  .flight--a .shots, .flight--dark .shots {
+    grid-column: 7 / -1; grid-row: 1;
+    margin-right: calc(-1 * min(var(--s-8), var(--edge) - var(--s-4)));
+  }
+  .flight--a .shots { margin-top: calc(-1 * var(--s-9)); }
+
+  /* B rows: the phone-led pair on the left, text from column 7. */
+  .flight--b .shots { grid-column: 1 / span 5; grid-row: 1; margin-top: calc(-1 * var(--s-9)); }
+  .flight--b .flight-text { grid-column: 7 / span 5; grid-row: 1; }
+
+  /* Lead: ten columns of capture, the phone standing beside it in the last two. */
+  .flight--lead { padding-top: var(--s-7); }
+  .flight--lead .shots { grid-column: 1 / span 10; grid-row: 1; padding-bottom: 0; }
+  .flight--lead .shot--phone {
+    left: calc(100% + var(--s-5)); right: auto; bottom: calc(-1 * var(--s-8));
+    width: calc((100% - 9 * var(--s-5)) / 5 + var(--s-5));
+  }
+  .flight--lead .flight-text {
+    grid-row: 2; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: start;
+  }
+  .flight--lead .flight-id { grid-column: 1 / span 4; grid-row: 1; }
+  .flight--lead .open-link { grid-column: 1 / span 4; grid-row: 2; justify-self: start; margin-top: var(--s-3); }
+  .flight--lead .facts { grid-column: 5 / span 5; grid-row: 1 / span 2; margin: 0; }
+
+  .flight--dark { padding-block: var(--s-9); align-items: center; }
+  .flight--dark .shots { padding-bottom: 6%; }
+}
+@media (min-width: 1100px) {
+  .route, .flight::before { display: block; }
+  .flight::after { left: -22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dev-on [data-flight] { --dev: 1; }
+  .route-plane { position: absolute; top: 0; }
+  .route-plane::before { display: none; }
+}

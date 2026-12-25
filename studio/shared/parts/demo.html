@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en" data-theme="dusk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parts kit demo: Kedarkantha summit</title>
+<link rel="stylesheet" href="../motion.css">
+<link rel="stylesheet" href="./parts.css">
+<style>
+  /* Two deliberately opposite themes. Everything below the tokens is page layout, not kit. */
+  :root[data-theme="dusk"] {
+    --page: #f3eef1;
+    --pk-surface: #fffbfb; --pk-ink: #2b1f2e; --pk-muted: #6d5d70; --pk-accent: #7a2e52; --pk-on-accent: #fff;
+    --pk-danger: #a3211b; --pk-caution: #7d5200; --pk-border: #d8cbd4; --pk-radius: 14px; --pk-round: 999px;
+    --pk-font: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --pk-font-label: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --pk-shadow: 0 14px 40px rgb(64 28 58 / .2); --pk-scrim: rgb(43 31 46 / .45); --pk-scheme: light;
+    --pk-crumb-sep: "\203A";
+  }
+  :root[data-theme="sheet"] {
+    --page: #0b141d;
+    --pk-surface: #101c28; --pk-ink: #d7e7f3; --pk-muted: #8ea6b9; --pk-accent: #f2b63c; --pk-on-accent: #0b141d;
+    --pk-danger: #ff8474; --pk-caution: #e6cf5c; --pk-border: #3b5266; --pk-radius: 0px; --pk-round: 0px;
+    --pk-font: ui-monospace, "SF Mono", "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    --pk-font-label: ui-monospace, "SF Mono", "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    --pk-shadow: 0 0 0 1px #3b5266, 6px 6px 0 rgb(0 0 0 / .55); --pk-scrim: rgb(3 8 13 / .72); --pk-scheme: dark;
+    --pk-focus: 2px solid #f2b63c; --pk-avatar-radius: 0; --pk-crumb-sep: "/";
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--page); color: var(--pk-ink); font: 17px/1.5 var(--pk-font); }
+  :root[data-theme="sheet"] body { font-size: 15px; background-image: linear-gradient(#16283a 1px, transparent 1px), linear-gradient(90deg, #16283a 1px, transparent 1px); background-size: 32px 32px; }
+  main { max-width: 760px; margin: 0 auto; padding: 12px 20px 140px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .themes { display: flex; margin: 0; padding: 0; border: 0; }
+  .themes label { display: grid; place-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--pk-border); background: var(--pk-surface); color: var(--pk-muted); font: .8125rem var(--pk-font-label); cursor: pointer; }
+  .themes label:first-of-type { border-radius: var(--pk-radius) 0 0 var(--pk-radius); border-right: 0; }
+  .themes label:last-of-type { border-radius: 0 var(--pk-radius) var(--pk-radius) 0; }
+  .themes input:checked + label { background: var(--pk-ink); border-color: var(--pk-ink); color: var(--pk-surface); }
+  .themes input:focus-visible + label { outline: var(--pk-focus); outline-offset: 2px; }
+  h1 { margin: 18px 0 4px; font-size: clamp(2rem, 7vw, 3.1rem); line-height: 1.05; font-weight: 500; letter-spacing: -.01em; }
+  :root[data-theme="sheet"] h1 { font-weight: 700; letter-spacing: 0; font-size: clamp(1.5rem, 6vw, 2.3rem); }
+  .lede { margin: 0 0 18px; max-width: 58ch; color: var(--pk-muted); }
+  .part { padding: 26px 0 30px; border-top: 1px solid var(--pk-border); }
+  .part h2 { margin: 2px 0 14px; font-size: 1.3rem; font-weight: 500; line-height: 1.2; }
+  :root[data-theme="sheet"] .part h2 { font-size: 1.05rem; font-weight: 700; }
+  .part-name { margin: 0; color: var(--pk-muted); font: .8125rem var(--pk-font-label); }
+  .card { padding: 16px; border: 1px solid var(--pk-border); border-radius: var(--pk-radius); background: var(--pk-surface); }
+  .grid { display: grid; gap: 18px 16px; }
+  @media (min-width: 600px) { .grid { grid-template-columns: 1fr 1fr; } }
+  .treks { margin: 0; padding: 0; list-style: none; border: 1px solid var(--pk-border); border-radius: var(--pk-radius); background: var(--pk-surface); overflow: hidden; }
+  .trek { display: flex; align-items: center; gap: 8px; padding: 8px 6px 8px 16px; }
+  .trek + .trek { border-top: 1px solid var(--pk-border); }
+  .trek:focus-visible { outline: var(--pk-focus); outline-offset: -2px; }
+  .trek div { flex: 1; min-width: 0; }
+  .trek strong { display: block; font-weight: 600; }
+  .trek span { color: var(--pk-muted); font: .8125rem var(--pk-font-label); }
+  .places { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; }
+  .places p { margin: 0; }
+  .places small { display: block; color: var(--pk-muted); }
+  .estimate { margin: 14px 0 0; }
+  .estimate b { font-size: 1.4em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .plan { margin: 0; padding: 0 0 0 1.2em; }
+  .plan li { margin-bottom: 14px; }
+  .plan strong { display: block; color: var(--pk-ink); }
+  .plan-h { margin: 20px 0 6px; font-size: 1rem; }
+  .note { margin: 12px 0 0; color: var(--pk-muted); font-size: .875rem; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <nav class="pk-crumbs" aria-label="Breadcrumb" id="part-breadcrumbs">
+      <ol>
+        <li><a href="#treks">Treks</a></li>
+        <li><a href="#uttarakhand">Uttarakhand</a></li>
+        <li><a href="#govind">Govind National Park</a></li>
+        <li><a href="#sankri">Sankri base</a></li>
+        <li><a href="#top" aria-current="page">Kedarkantha summit</a></li>
+      </ol>
+    </nav>
+    <fieldset class="themes">
+      <legend class="sr">Theme</legend>
+      <input class="sr" type="radio" name="theme" id="t-dusk" value="dusk" checked><label for="t-dusk">Dusk serif</label>
+      <input class="sr" type="radio" name="theme" id="t-sheet" value="sheet"><label for="t-sheet">Drawing sheet</label>
+    </fieldset>
+  </div>
+
+  <h1 id="top">Kedarkantha summit</h1>
+  <p class="lede">Six days from Sankri through oak and pine to a <span id="height">3,810 m</span> summit. Work out your dates and cost here, then send the request to the trek leader.</p>
+
+  <div id="part-banner" aria-label="Notices">
+    <div class="pk-banner" role="status" data-kind="info">
+      <p>3D terrain is not available on this device. Showing the contour drawing instead.</p>
+      <button type="button" class="pk-x" aria-label="Dismiss message"></button>
+    </div>
+  </div>
+
+  <section class="part" id="part-search">
+    <p class="part-name">Inputs: search bar</p>
+    <h2>Compare with another trek</h2>
+    <div class="pk-search" role="search">
+      <label class="pk-sr" for="q">Find a trek by name or region</label>
+      <div class="pk-search-box"><input class="pk-input" type="search" id="q" placeholder="Find a trek by name or region"></div>
+    </div>
+    <p class="note" id="picked">Try "pass" or "sikkim".</p>
+  </section>
+
+  <section class="part" id="part-picker">
+    <p class="part-name">Inputs: picker fields and wheel. Also here: a tooltip on Grade and the avatar stack</p>
+    <h2>Pick your dates</h2>
+    <div class="places">
+      <span id="avatars"></span>
+      <p>7 of 10 places taken<small>Batch leaving 16 January</small></p>
+    </div>
+    <div class="grid">
+      <div class="pk-field">
+        <label for="start">Start date</label>
+        <input class="pk-input" type="date" id="start" value="2027-01-16" min="2026-12-26" aria-describedby="start-hint start-err">
+        <p class="pk-hint" id="start-hint">Batches leave Sankri on Saturdays.</p>
+        <p class="pk-error" id="start-err" hidden></p>
+      </div>
+      <div class="pk-field">
+        <label for="meet">Meeting time at Sankri</label>
+        <input class="pk-input" type="time" id="meet" value="07:30" step="900" aria-describedby="meet-hint">
+        <p class="pk-hint" id="meet-hint">The jeep leaves 30 minutes after this.</p>
+      </div>
+      <div class="pk-field">
+        <span class="pk-label"><label for="grade">Grade</label><button type="button" class="pk-info" aria-label="About grades" data-pk-tip="Moderate means 5 to 7 hours of walking a day with a light pack."></button></span>
+        <select class="pk-input" id="grade">
+          <option>Easy</option><option selected>Moderate</option><option>Difficult</option>
+        </select>
+      </div>
+      <div class="pk-field" id="part-wheel">
+        <label for="pace">Walking pace</label>
+        <select class="pk-input" id="pace" data-pk-wheel aria-describedby="pace-hint">
+          <option>Gentle</option><option>Easy</option><option selected>Steady</option><option>Brisk</option><option>Fast</option>
+        </select>
+        <p class="pk-hint" id="pace-hint">We group people who walk at a similar pace.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" id="part-slider">
+    <p class="part-name">Inputs: slider and switch</p>
+    <h2>Size of your group</h2>
+    <div class="card">
+      <div class="pk-slider" id="group" data-pk-ticks>
+        <label for="people">People in your group</label>
+        <output for="people">4 people</output>
+        <input type="range" id="people" min="1" max="10" step="1" value="4">
+        <div class="pk-slider-scale"><span>1</span><span>10</span></div>
+      </div>
+      <p class="estimate">About <b id="cost">₹11,500</b> a person, <span id="total">₹46,000</span> in all.</p>
+    </div>
+    <div style="margin-top:14px" id="part-switch">
+      <label class="pk-row"><span>Show heights in feet<small>Changes every height on this page straight away.</small></span><input type="checkbox" role="switch" class="pk-switch" id="feet"></label>
+      <label class="pk-row"><span>Tell me if this batch fills up</span><input type="checkbox" role="switch" class="pk-switch" id="alert" checked></label>
+    </div>
+  </section>
+
+  <section class="part" id="part-rating">
+    <p class="part-name">Inputs: rating stars</p>
+    <h2>Was this estimate useful?</h2>
+    <fieldset class="pk-rating" id="rating">
+      <legend class="pk-sr">Rate this estimate</legend>
+      <div class="pk-rating-row">
+        <div class="pk-stars">
+          <input type="radio" name="est" id="est1" value="1"><label for="est1"><span class="pk-sr">1 star</span></label>
+          <input type="radio" name="est" id="est2" value="2"><label for="est2"><span class="pk-sr">2 stars</span></label>
+          <input type="radio" name="est" id="est3" value="3"><label for="est3"><span class="pk-sr">3 stars</span></label>
+          <input type="radio" name="est" id="est4" value="4"><label for="est4"><span class="pk-sr">4 stars</span></label>
+          <input type="radio" name="est" id="est5" value="5"><label for="est5"><span class="pk-sr">5 stars</span></label>
+        </div>
+        <output for="est1 est2 est3 est4 est5"></output>
+        <button type="button" class="pk-rating-clear" hidden>Clear rating</button>
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="part" id="part-menus">
+    <p class="part-name">Menus: overflow menu and context menu, with a toast to undo</p>
+    <h2>Your shortlist</h2>
+    <ul class="treks" id="treks">
+      <li class="trek" tabindex="0" data-name="Kedarkantha summit"><div><strong>Kedarkantha summit</strong><span>6 days, moderate, from Sankri</span></div><button type="button" class="pk-more" aria-label="More actions for Kedarkantha summit"></button></li>
+      <li class="trek" tabindex="0" data-name="Kuari Pass"><div><strong>Kuari Pass</strong><span>5 days, easy, from Joshimath</span></div><button type="button" class="pk-more" aria-label="More actions for Kuari Pass"></button></li>
+      <li class="trek" tabindex="0" data-name="Har Ki Dun"><div><strong>Har Ki Dun</strong><span>7 days, moderate, from Sankri</span></div><button type="button" class="pk-more" aria-label="More actions for Har Ki Dun"></button></li>
+    </ul>
+    <p class="note">Press and hold a row, right-click it, or use the three dots. Both open the same actions.</p>
+  </section>
+
+  <section class="part" id="part-accordion">
+    <p class="part-name">Disclosure and help: accordion. The breadcrumbs are at the top of the page</p>
+    <h2>Before you go</h2>
+    <div data-pk-accordion>
+      <details class="pk-acc" name="before" open>
+        <summary>What the price covers</summary>
+        <div class="pk-acc-body"><p>Tents, sleeping bags and mats, all meals from dinner on day one to lunch on day six, forest permits, and a trek leader with two local guides. Transport to Sankri is separate.</p></div>
+      </details>
+      <details class="pk-acc" name="before">
+        <summary>What to carry</summary>
+        <div class="pk-acc-body"><p>Layers for minus 8 at night, waterproof boots already broken in, a head torch, two one-litre bottles and a 40 litre pack. Microspikes and gaiters are provided at base.</p></div>
+      </details>
+      <details class="pk-acc" name="before">
+        <summary>If you need to cancel</summary>
+        <div class="pk-acc-body"><p>Full refund up to 21 days before the start date. After that you can move to any later batch this season at no cost.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="part" id="part-layers">
+    <p class="part-name">Layers over the page: bottom sheet, modal, action sheet</p>
+    <h2>Check the plan, then send it</h2>
+    <div class="row-actions">
+      <button type="button" class="pk-btn" id="open-sheet">See the day by day plan</button>
+      <button type="button" class="pk-btn pk-btn-primary" id="open-modal">Send booking request</button>
+      <button type="button" class="pk-btn pk-btn-danger" id="open-as" hidden>Withdraw request</button>
+    </div>
+    <p class="note" id="request-state">Nothing has been sent yet.</p>
+  </section>
+
+  <section class="part" id="part-banners">
+    <p class="part-name">Status and feedback: banner</p>
+    <h2>Messages that stay until fixed</h2>
+    <div id="banner-region" aria-label="Booking notices"></div>
+    <div class="row-actions" style="margin-top:12px">
+      <button type="button" class="pk-btn" id="add-caution">Show a caution</button>
+      <button type="button" class="pk-btn" id="add-problem">Show a problem</button>
+    </div>
+  </section>
+</main>
+
+<dialog class="pk-sheet pk-anim" id="plan" aria-labelledby="plan-title">
+  <div class="pk-sheet-head">
+    <button type="button" class="pk-grab" aria-label="Resize panel"></button>
+    <h2 class="pk-sheet-title" id="plan-title">Day by day</h2>
+    <button type="button" class="pk-x" data-pk-close aria-label="Close plan"></button>
+  </div>
+  <div class="pk-sheet-body">
+    <ol class="plan">
+      <li><strong>Dehradun to Sankri</strong>Ten hours by road along the Tons. Dinner and a briefing at the guest house, 1,950 m.</li>
+      <li><strong>Sankri to Juda ka Talab</strong>Four hours up through oak forest to a frozen pond. First night in tents, 2,790 m.</li>
+      <li><strong>Juda ka Talab to base camp</strong>A short, steep three hours. Afternoon practice with microspikes, 3,400 m.</li>
+      <li><strong>Summit day</strong>Start at 3 am by torchlight, reach the top for sunrise, back to Hargaon by early afternoon.</li>
+      <li><strong>Hargaon to Sankri</strong>Down through pine to the village. Hot water and a proper bed.</li>
+      <li><strong>Sankri to Dehradun</strong>Leave by 7 am, reach Dehradun around 6 pm.</li>
+    </ol>
+    <h3 class="plan-h">Good to know</h3>
+    <p>Nights at Juda ka Talab and base camp drop to minus 8. The summit push is the only long day: about nine hours on your feet, with the steepest hour just before sunrise.</p>
+    <p>There is no phone signal after Sankri. The leader carries a satellite messenger and checks in with the base every evening.</p>
+    <p>If the weather closes the summit, the group waits one day at base camp and tries again. That spare day is already in the six.</p>
+    <p><a href="#part-accordion" data-pk-close>What the price covers</a></p>
+  </div>
+</dialog>
+
+<dialog class="pk-modal pk-anim" id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+  <h2 class="pk-modal-title" id="confirm-title">Send this request to the trek leader?</h2>
+  <div class="pk-modal-body" id="confirm-body"><p id="confirm-text"></p></div>
+  <div class="pk-modal-foot">
+    <button type="button" class="pk-btn" data-pk-close value="no">Not yet</button>
+    <button type="button" class="pk-btn pk-btn-primary" data-pk-close value="send">Send request</button>
+  </div>
+</dialog>
+
+<script type="module">
+  import { initParts, initSearch, initSlider, initRating, avatarStack, attachContextMenu, attachOverflowMenu,
+    openActionSheet, openModal, openSheet, toast, banner, setFieldError, initWheel } from './parts.js'
+
+  const $ = s => document.querySelector(s)
+  const inr = n => '₹' + n.toLocaleString('en-IN')
+
+  // theme toggle
+  document.querySelectorAll('input[name=theme]').forEach(r => r.addEventListener('change', () => { document.documentElement.dataset.theme = r.value }))
+  const wanted = new URLSearchParams(location.search).get('theme')
+  if (wanted) { document.documentElement.dataset.theme = wanted; $('#t-' + wanted).checked = true }
+
+  // slider: registered before initParts so it gets the formatter
+  const cost = n => 13000 - Math.min(n - 1, 5) * 500 - Math.max(0, n - 6) * 100
+  const price = n => { $('#cost').textContent = inr(cost(n)); $('#total').textContent = inr(cost(n) * n) }
+  initSlider($('#group'), { format: n => n + (n === 1 ? ' person' : ' people'), onInput: price })
+  price(4)
+
+  initRating($('#rating'), { labels: ['Not useful', 'A little', 'Useful', 'Very useful', 'Exactly what I needed'] })
+  if (new URLSearchParams(location.search).has('wheel')) initWheel($('#pace'), { force: true })
+  initParts() // tooltips, accordion, breadcrumbs, wheel, banner close (skips what is already wired)
+
+  avatarStack($('#avatars'), { names: ['Asha Rao', 'Imran Khan', 'Meera Pillai', 'Tenzin Dorje', 'Rohit Sen', 'Leela Nair', 'Vikram Joshi'], max: 4, label: '7 of 10 places taken' })
+
+  // picker: one validation rule to show the error slot
+  $('#start').addEventListener('change', e => {
+    const d = new Date(e.target.value + 'T00:00')
+    setFieldError(e.target, e.target.value && d.getDay() !== 6 ? 'Choose a Saturday. The nearest batches leave on 9 and 16 January.' : '')
+  })
+
+  // switch: applies immediately
+  $('#feet').addEventListener('change', e => { $('#height').textContent = e.target.checked ? '12,500 ft' : '3,810 m' })
+  $('#alert').addEventListener('change', e => toast(e.target.checked ? 'We will tell you if this batch fills up' : 'Batch alerts are off'))
+
+  // search
+  const TREKS = [
+    ['Kuari Pass', 'Uttarakhand, 5 days, easy'], ['Har Ki Dun', 'Uttarakhand, 7 days, moderate'], ['Hampta Pass', 'Himachal, 5 days, moderate'],
+    ['Rupin Pass', 'Himachal, 8 days, difficult'], ['Goechala', 'Sikkim, 10 days, difficult'], ['Sandakphu', 'West Bengal and Sikkim border, 6 days, moderate'],
+    ['Valley of Flowers', 'Uttarakhand, 6 days, easy'], ['Brahmatal', 'Uttarakhand, 6 days, moderate'], ['Dzongri', 'Sikkim, 6 days, moderate'], ['Buran Ghati', 'Himachal, 8 days, difficult'],
+  ].map(([label, hint]) => ({ label, hint }))
+  initSearch($('.pk-search'), {
+    label: 'Treks',
+    search: q => TREKS.filter(t => (t.label + ' ' + t.hint).toLowerCase().includes(q.toLowerCase())).slice(0, 6),
+    empty: q => `No trek matches "${q}". Try a region such as Sikkim, or a grade such as easy.`,
+    onSelect: t => { $('#picked').textContent = `Comparing with ${t.label} (${t.hint}).` },
+  })
+
+  // shortlist: context menu and overflow menu share one list of actions
+  const list = $('#treks')
+  const actionsFor = li => {
+    const name = li.dataset.name
+    return [
+      { label: 'See the day by day plan', onSelect: () => openSheet($('#plan'), { returnFocus: li }) },
+      { label: 'Move to top', disabled: !li.previousElementSibling, onSelect: () => { list.prepend(li); li.focus(); toast(`${name} moved to the top`) } },
+      { label: 'Copy the dates', onSelect: () => toast('Dates copied') },
+      null,
+      { label: 'Remove from shortlist', danger: true, onSelect: () => {
+        const next = li.nextElementSibling, other = next || li.previousElementSibling
+        li.remove()
+        other && other.focus()
+        toast(`Removed ${name}`, { action: 'Undo', onAction: () => { list.insertBefore(li, next); li.focus() } })
+      } },
+    ]
+  }
+  list.querySelectorAll('.trek').forEach(li => {
+    attachContextMenu(li, () => actionsFor(li), { label: `Actions for ${li.dataset.name}` })
+    attachOverflowMenu(li.querySelector('.pk-more'), () => actionsFor(li), { label: `Actions for ${li.dataset.name}` })
+  })
+
+  // bottom sheet
+  $('#open-sheet').addEventListener('click', () => openSheet($('#plan')))
+
+  // modal, then action sheet for the risky follow-up
+  const state = $('#request-state')
+  $('#open-modal').addEventListener('click', async () => {
+    const n = $('#people').value
+    $('#confirm-text').textContent = `${n} ${n === '1' ? 'person' : 'people'}, starting ${new Date($('#start').value + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}, about ${$('#total').textContent} in all. Nothing is charged until the leader confirms your places.`
+    if (await openModal($('#confirm')) !== 'send') return
+    state.textContent = 'Request sent. The leader usually replies within a day.'
+    $('#open-modal').hidden = true
+    $('#open-as').hidden = false
+    $('#open-as').focus()
+    toast('Request sent')
+  })
+  $('#open-as').addEventListener('click', async e => {
+    const choice = await openActionSheet({
+      title: 'Withdraw your request?',
+      message: 'Your places go back to the batch.',
+      anchor: e.currentTarget,
+      cancelLabel: 'Keep my request',
+      actions: [{ label: 'Withdraw request', value: 'withdraw', danger: true }, { label: 'Move to a later batch', value: 'move' }],
+    })
+    if (choice === 'move') toast('Moved to the batch leaving 23 January')
+    if (choice !== 'withdraw') return
+    const restore = () => { state.textContent = 'Request sent. The leader usually replies within a day.'; $('#open-modal').hidden = true; $('#open-as').hidden = false; $('#open-as').focus() }
+    state.textContent = 'Request withdrawn.'
+    $('#open-as').hidden = true
+    $('#open-modal').hidden = false
+    $('#open-modal').focus()
+    toast('Request withdrawn', { action: 'Undo', onAction: restore })
+  })
+
+  // banners
+  const region = $('#banner-region')
+  const caution = () => banner(region, { kind: 'caution', message: 'Only 3 places are left in the batch leaving 16 January.' })
+  const problem = () => banner(region, { kind: 'problem', message: 'Prices could not be refreshed. Showing the prices saved at 9:40 am.', action: 'Try again', onAction: close => { close(); toast('Prices are up to date') } })
+  $('#add-caution').addEventListener('click', caution)
+  $('#add-problem').addEventListener('click', problem)
+  caution()
+  problem()
+</script>
+</body>
+</html>

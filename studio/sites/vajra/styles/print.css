@@ -1,0 +1,15 @@
+/* Print: the captured quote request as a clean A4 sheet. */
+@page { margin: 14mm; }
+html, body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+.frame, [data-studio-nav], dialog, .pk-layer, .pk-toasts, .notices, .skip, .intro, #capability, #configure, #quote, .foot, .strip, .req__intro, .rfq, .done__actions, studio-badge { display: none !important; }
+.sheet, .req { padding: 0 !important; margin: 0 !important; display: block !important; }
+.done { display: block !important; background: #fff !important; padding: 0 !important; }
+.done[hidden] { display: none !important; }
+.done::before { content: 'Vajra Forge & Flange, Rajkot. Request for quotation (demo site, fictional business).'; display: block; font: 600 10pt/1.4 'Archivo Variable', Arial, sans-serif; margin-bottom: 6mm; padding-bottom: 2mm; border-bottom: 1pt solid #1F4E8C; }
+.done h3 { font-size: 16pt !important; }
+.done .tablewrap { overflow: visible !important; }
+.done .data { min-width: 0 !important; font-size: 7.5pt !important; }
+.done .data th, .done .data td { padding: 2mm 2mm 2mm 0 !important; }
+.done .data tbody th { font-size: 7.5pt !important; }
+.done .kv dd, .done > p { font-size: 9pt; }
+tr { break-inside: avoid; }

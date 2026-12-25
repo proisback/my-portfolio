@@ -1,0 +1,109 @@
+/* Vajra Forge & Flange: design tokens. Every value in main.css comes from here. */
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('../../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('../../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+:root {
+  /* colour: three families (gunmetal and steel neutrals, layout blue, hi-vis orange) plus one red kept for errors */
+  --ground: #14171A;      /* gunmetal page */
+  --pit: #0E1113;         /* viewport floor, darker than the page */
+  --ground-2: #1A1E22;    /* control fill */
+  --ground-3: #22272C;    /* pressed, hover */
+  --line: #2B3138;        /* hairline on gunmetal */
+  --steel-dim: #56606B;   /* control borders, non-text */
+  --steel: #8D99A6;       /* labels, secondary text */
+  --text-2: #C3CAD1;      /* body copy */
+  --paper: #E9ECEF;       /* headings, values, drawing sheet: the lightest steel, not a white */
+  --blue: #1F4E8C;        /* drawing linework on paper */
+  --blue-hi: #86AEE2;     /* the same blue made readable on gunmetal: notes, checks, status */
+  --orange: #FF5B14;      /* active control and primary action only */
+  --orange-hi: #FF7A40;
+  --error: #FF8773;       /* errors only */
+
+  /* type */
+  --sans: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --fs-0: 0.75rem;    /* 12 marks, table heads: nothing informative is smaller */
+  --fs-1: 0.75rem;    /* 12 labels */
+  --fs-2: 0.8125rem;  /* 13 tables, specs */
+  --fs-3: 0.9375rem;  /* 15 controls */
+  --fs-4: 1rem;       /* 16 body */
+  --fs-5: 1.125rem;   /* 18 lede */
+  --fs-6: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);   /* h3 */
+  --fs-7: clamp(1.625rem, 1.1rem + 2vw, 2.75rem);      /* h2 */
+  --fs-8: clamp(2rem, 0.9rem + 4.4vw, 3.5rem);         /* h1, single column */
+  --fs-8-split: clamp(2.25rem, 0.55rem + 2.75vw, 3.75rem); /* h1 beside the stage */
+  --wide: 125%;
+
+  /* space: 4 8 12 16 24 32 48 64 96 */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+  --gutter: clamp(16px, 3.2vw, 48px);
+  --frame: 24px;          /* width of the drawing-sheet border band */
+  --bar: 60px;            /* height the navigation kit keeps at the top */
+  --top: calc(var(--frame) + var(--bar)); /* where sticky things stop */
+  --ctl: 44px;            /* control height and touch target */
+
+  /* shape: hard edges everywhere. Motion: every duration and curve comes from shared/motion.css. */
+  --r: 0px;
+
+  /* navigation kit */
+  --nav-bg: var(--ground);
+  --nav-ink: var(--paper);
+  --nav-accent: var(--paper);
+  --nav-accent-ink: var(--ground);
+  --nav-border: var(--steel-dim);
+  --nav-radius: 0px;
+  --nav-blur: 0px;
+  --nav-opacity: 100%;
+  --nav-font: var(--mono);
+  --nav-label-size: 0.5893rem;   /* the kit scales this by 1.2727 on wide screens: 12 px */
+  --nav-label-case: uppercase;
+  --nav-label-track: 0.06em;
+  --nav-shadow: 0 0 0 1px var(--pit), 0 12px 32px rgb(0 0 0 / 0.5);
+  --nav-wide-shadow: none;
+  --nav-page-shadow: 0 0 0 1px var(--steel-dim);
+  --nav-icon-stroke: 1.5;
+  --nav-icon-cap: butt;
+  --nav-gap: 8px;
+  --nav-inset: var(--frame);
+
+  /* parts kit */
+  --pk-scheme: dark;
+  --pk-surface: var(--ground-2);
+  --pk-ink: var(--paper);
+  --pk-muted: var(--steel);
+  --pk-accent: var(--paper);
+  --pk-on-accent: var(--ground);
+  --pk-danger: var(--error);
+  --pk-caution: var(--blue-hi);
+  --pk-border: var(--steel-dim);
+  --pk-border-w: 1px;
+  --pk-radius: 0px;
+  --pk-round: 0px;
+  --pk-font: var(--sans);
+  --pk-font-label: var(--mono);
+  --pk-focus: 2px solid var(--orange);
+  --pk-focus-offset: 2px;
+  --pk-shadow: 0 0 0 1px var(--pit), 0 16px 40px rgb(0 0 0 / 0.55);
+  --pk-scrim: rgb(8 10 12 / 0.62);
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --frame: 8px; --bar: 52px; --top: var(--bar);
+    --nav-inset: 0px; --nav-font: var(--sans); --nav-label-size: 0.75rem; --nav-label-track: 0.03em;
+  }
+}

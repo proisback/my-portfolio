@@ -1,0 +1,72 @@
+/* Aangan 27: design tokens. Every value in main.css comes from here. */
+:root {
+  /* Colour: the five brief colours plus working tints of each */
+  --ink: #0f1b1e;
+  --ink-2: #16272b;          /* raised surface in dusk sections */
+  --ink-3: #213439;          /* hairlines on ink */
+  --plaster: #f3eee4;
+  --plaster-2: #eae3d5;      /* recessed surface in day sections */
+  --sandstone: #d9c7a8;
+  --brass: #b08d4a;          /* the only accent. On ink it passes 4.5:1 */
+  --brass-deep: #775b22;     /* brass for text on plaster, 5.6:1 */
+  --brass-lit: #e6c583;      /* a lit window */
+  --sold: #7e8785;           /* sold homes on ink */
+  --sold-day: #666e6c;       /* sold homes on plaster */
+  --error: #e8a08c;          /* on ink */
+  --error-day: #9a3a22;      /* on plaster */
+
+  --text-day: var(--ink);
+  --text-day-2: #46524f;
+  --rule-day: rgba(15, 27, 30, 0.22);
+  --text-dusk: var(--plaster);
+  --text-dusk-2: #b7bcb4;
+  --rule-dusk: rgba(243, 238, 228, 0.2);
+
+  /* Type */
+  --display: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --body: 'Hanken Grotesk Variable', 'Hanken Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Scale: 1.25 steps on a 17 px base, display sizes fluid */
+  --t-xs: 0.8125rem;   /* 13 */
+  --t-sm: 0.9375rem;   /* 15 */
+  --t-base: 1.0625rem; /* 17 */
+  --t-md: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
+  --t-lg: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem);
+  --t-xl: clamp(2.4rem, 1.5rem + 3.6vw, 4.25rem);
+  --t-hero: clamp(4.4rem, 1.6rem + 12.5vw, 11.5rem);
+
+  /* Space: 4 px grid */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
+  --s-9: 7rem;
+  --s-10: 10rem;
+
+  --gutter: clamp(1.25rem, 0.5rem + 3.2vw, 4.5rem);
+  --ruler-w: 0px;
+  --measure: 34rem;
+
+  /* Radii: architecture is square. 2 px only softens controls */
+  --r: 2px;
+
+  /* Motion: every duration and curve comes from shared/motion.css (--dur-in, --dur-out, --dur-micro, --dur-max, --ease-out) */
+  color-scheme: light;
+
+  --tap: 2.75rem; /* 44 px */
+
+  /* Scroll-driven light, 0 = late afternoon, 1 = dusk. Set by src/main.js */
+  --dusk: 0;
+}
+
+@media (min-width: 768px) {
+  :root { --ruler-w: 5.5rem; }
+}
+@media (min-width: 1100px) {
+  :root { --ruler-w: 6.5rem; }
+}

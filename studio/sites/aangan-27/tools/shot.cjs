@@ -1,0 +1,97 @@
+// usage: node shot.cjs <prefix> [desktop|mobile|both] [baseURL]
+const { chromium } = require('playwright');
+const prefix = process.argv[2] === 'final' ? '' : (process.argv[2] || 'r');
+const which = process.argv[3] || 'both';
+const URL = process.argv[4] || 'http://127.0.0.1:5180/sites/aangan-27/';
+const OUT = '/home/user/my-portfolio/deliverables/screens/aangan-27';
+const sizes = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } };
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  for (const [name, vp] of Object.entries(sizes)) {
+    if (which !== 'both' && which !== name) continue;
+    const m = name === 'mobile';
+    const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: m ? 2 : 1, hasTouch: m, isMobile: m, acceptDownloads: true });
+    const page = await ctx.newPage();
+    const errors = []; const bad = []; let navs = 0;
+    page.on('console', (x) => { if (x.type() === 'error') errors.push(x.text()); });
+    page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
+    page.on('requestfailed', (r) => bad.push('FAILED ' + r.url()));
+    page.on('request', (r) => { const u = r.url(); if (!u.startsWith('http://127.0.0.1') && !u.startsWith('data:') && !u.startsWith('blob:')) bad.push('EXTERNAL ' + u); });
+    page.on('framenavigated', (f) => { if (f === page.mainFrame()) navs++; });
+    await page.goto(URL, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(2500);
+    const shot = (n, o = {}) => page.screenshot({ path: `${OUT}/${prefix}${name}-${n}.png`, ...o });
+    const scrollTo = async (sel, off = 0, wait = 1800) => { await page.evaluate(([s, o]) => { const el = document.querySelector(s); window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + o, behavior: 'instant' }); }, [sel, off]); await page.waitForTimeout(wait); };
+    await shot('01-top');
+    await scrollTo('#plot', m ? -300 : 150);
+    await shot('02-signature-sunset');
+    await scrollTo('#floors', m ? -372 - 844 * 0.42 : -900 * 0.78, 2600);
+    await shot('03-signature-dusk');
+    await scrollTo('#floors', m ? -372 : 0, 2600);
+    await shot('04-explorer');
+    await page.focus('#scrub');
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowUp');
+    await page.waitForTimeout(2200);
+    await shot('05-explorer-floor21');
+    // empty state: 3 BHK on floor 22
+    await page.keyboard.press('ArrowUp');
+    await page.locator('#filter label').nth(2).click();
+    await page.waitForTimeout(900);
+    if (m) await scrollTo('#empty', -560, 600);
+    await shot('06-empty-state');
+    await page.locator('#empty-below').click();
+    await page.locator('#filter label').nth(0).click();
+    await page.waitForTimeout(600);
+    await page.click('.home-row__btn:not([disabled])');
+    await page.waitForTimeout(1800);
+    await shot('07-tool-sheet');
+    await page.fill('#emi-rate', '9.1');
+    await page.fill('#emi-years', '15');
+    await page.evaluate(() => { document.getElementById('sheet-inner').scrollTop = 99999; });
+    await page.waitForTimeout(400);
+    await shot('08-tool-emi-results');
+    const emiText = await page.textContent('#emi-monthly');
+    const code = await page.textContent('#sheet-title');
+    await page.click('#sheet-cta');
+    await page.waitForTimeout(2200);
+    const summary = await page.textContent('#v-summary');
+    const stepNow = await page.textContent('#stepper [aria-current]');
+    // step 2 empty -> errors
+    await page.click('#v-next');
+    await page.waitForTimeout(300);
+    const e1 = await page.locator('#v-date-err').textContent();
+    await page.locator('#v-days .chip').nth(2).click();
+    await page.locator('.chip:has(input[name="slot"])').nth(3).click();
+    await page.click('#v-next');
+    await page.waitForTimeout(300);
+    // step 3 empty submit -> errors
+    await page.click('#v-submit');
+    await page.waitForTimeout(300);
+    await page.fill('#v-mobile', '12345');
+    await page.locator('#v-name').focus();
+    await page.waitForTimeout(200);
+    if (m) await scrollTo('#visit-form', -20, 500);
+    await shot('09-form-errors');
+    const e2 = await page.locator('#v-name-err').textContent();
+    const e3 = await page.locator('#v-mobile-err').textContent();
+    await page.fill('#v-name', 'Meera Kulkarni');
+    await page.fill('#v-mobile', '+91 98200 12345');
+    await page.click('#v-submit');
+    await page.waitForTimeout(350);
+    await shot('10-form-sending');
+    await page.waitForTimeout(1500);
+    if (m) await scrollTo('#visit-wrap', -20, 500);
+    await shot('11-success');
+    const lead = await page.textContent('#done-lead');
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.click('#done-ics')]);
+    let ics = null;
+    if (dl) { const p = await dl.path(); ics = require('fs').readFileSync(p, 'utf8'); }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(800);
+    await shot('12-full-page', { fullPage: true });
+    console.log(JSON.stringify({ name, navs, errors, bad, code, emiText, stepNow, summary, e1, e2, e3, lead, icsOK: !!ics && /BEGIN:VEVENT[\s\S]*DTSTART:\d{8}T\d{6}Z[\s\S]*END:VCALENDAR/.test(ics), icsName: dl && dl.suggestedFilename(), overflow }, null, 1));
+    await ctx.close();
+  }
+  await browser.close();
+})().catch((e) => { console.error('SCRIPT FAIL', e); process.exit(1); });

@@ -1,0 +1,133 @@
+/* Studio Mitti design tokens. Every value in main.css comes from here. */
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: 'Spectral';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../../node_modules/@fontsource/spectral/files/spectral-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212;
+}
+@font-face {
+  font-family: 'Spectral';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../../node_modules/@fontsource/spectral/files/spectral-latin-400-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212;
+}
+@font-face {
+  font-family: 'Spectral';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../../../node_modules/@fontsource/spectral/files/spectral-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212;
+}
+@font-face {
+  font-family: 'DM Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../../node_modules/@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212;
+}
+@font-face {
+  font-family: 'DM Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../../node_modules/@fontsource/dm-mono/files/dm-mono-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: 'DM Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../../../node_modules/@fontsource/dm-mono/files/dm-mono-latin-500-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212;
+}
+
+:root {
+  /* Colour: lime plaster, indigo ink, a touch of terracotta, a trace of ochre */
+  --plaster: #f2efe8;
+  --plaster-deep: #e8e4da;
+  --plaster-lift: #f8f6f1;
+  --ink: #1e2a4a;
+  --ink-80: #4b556e;       /* 6.4:1 on plaster */
+  --ink-60: #5d6680;       /* 5.0:1 on plaster, smallest allowed for text */
+  --ink-line: rgba(30, 42, 74, 0.28);
+  --ink-hair: rgba(30, 42, 74, 0.14);
+  --ink-grid: rgba(30, 42, 74, 0.055);
+  --terracotta: #b5532f;
+  --terracotta-deep: #9a4424; /* 5.6:1 on plaster, used for small text */
+  --ochre: #c9973a;
+
+  /* Type */
+  --font-display: 'Bricolage Grotesque', 'Arial Narrow', sans-serif;
+  --font-body: 'Spectral', Georgia, serif;
+  --font-mono: 'DM Mono', ui-monospace, Menlo, monospace;
+
+  --t-mono: 0.78rem;
+  --t-small: 0.9rem;
+  --t-body: 1.0625rem;
+  --t-lead: clamp(1.2rem, 0.95rem + 0.9vw, 1.5rem);
+  --t-h3: clamp(1.35rem, 1.1rem + 0.9vw, 1.75rem);
+  --t-h2: clamp(2.1rem, 1.3rem + 3.4vw, 4rem);
+  --t-h1: clamp(2.7rem, 1.2rem + 6.4vw, 6.6rem);
+  --lh-tight: 0.96;
+  --lh-body: 1.62;
+
+  /* Space: 4 px base */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
+  --s-9: 7rem;
+  --s-10: 10rem;
+
+  /* Sheet */
+  --sheet-max: 90rem;
+  --gutter: clamp(1rem, 0.4rem + 2.6vw, 3rem);
+  --cols: 12;
+
+  /* Lines */
+  --line-cut: 2px;
+  --line-med: 1px;
+  --radius: 0;
+  --radius-dot: 50%;
+
+  /* Motion: every duration and curve comes from shared/motion.css
+     (--dur-in, --dur-out, --dur-micro, --dur-max, --ease-out, --scale-from).
+     The one long piece, the cover drawing that plays once, is built from them. */
+  --draw-once: calc(var(--dur-max) * 3);
+
+  color-scheme: light;
+
+  --focus: 2px solid var(--terracotta);
+}
+
+@media (max-width: 720px) {
+  :root { --cols: 4; --t-body: 1.03rem; }
+}

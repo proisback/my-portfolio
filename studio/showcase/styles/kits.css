@@ -1,0 +1,50 @@
+/* The two shared kits, themed to this page: paper and ink, squared corners,
+   mono labels. Only the kits' own variables are set here, plus a few
+   placements that are specific to this layout. */
+:root {
+  /* Measured clearance for the kit's floating phone bar and its action button. */
+  --nav-clear: 84px;
+  --nav-bg: var(--paper);
+  --nav-ink: var(--ink);
+  --nav-accent: var(--ink);
+  --nav-accent-ink: var(--ivory);
+  --nav-border: var(--rule);
+  --nav-radius: 4px;
+  --nav-blur: 12px;
+  --nav-opacity: 90%;
+  --nav-font: var(--font);
+  --nav-label-size: 0.6875rem; /* the kit's own phone size: five labels fit at 320 */
+  --nav-label-case: none;
+  --nav-label-track: 0;
+  --nav-shadow: var(--lift);
+  --nav-icon-stroke: 1.6;
+  --nav-icon-cap: square;
+
+  --pk-surface: var(--ivory);
+  --pk-ink: var(--ink);
+  --pk-muted: var(--ink-2);
+  --pk-accent: var(--blue);
+  --pk-on-accent: var(--ivory);
+  --pk-danger: var(--error);
+  --pk-border: var(--rule);
+  --pk-border-w: 1.5px;
+  --pk-radius: 4px;
+  --pk-round: 4px;
+  --pk-font: var(--font);
+  --pk-font-label: var(--mono);
+  --pk-focus: 2px solid var(--marigold-deep);
+  --pk-shadow: var(--lift);
+  --pk-scrim: rgba(18, 23, 42, 0.5);
+}
+/* From 1024 the bar has room for the flight-board voice: mono capitals. Narrower bars keep plain labels so all five fit. */
+@media (min-width: 1024px) {
+  :root { --nav-font: var(--mono); --nav-label-case: uppercase; --nav-label-track: 0.08em; }
+}
+/* The one marigold thing in the bar is the primary action. */
+[data-studio-nav] .sn-action { --sn-acc: var(--marigold); --sn-on: var(--ink); font-family: var(--font); font-weight: 600; }
+[data-studio-nav] .sn-title { font-family: var(--font); letter-spacing: -0.01em; }
+[data-studio-nav] .sn-menu { font-family: var(--font); }
+
+/* The brief sheet */
+.pk-sheet { background: var(--ivory); }
+.pk-sheet-title { font-size: var(--fs-lg); letter-spacing: -0.015em; }

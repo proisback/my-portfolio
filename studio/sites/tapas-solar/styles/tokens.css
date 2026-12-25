@@ -1,0 +1,60 @@
+/* Tapas Solar design tokens. Every value in main.css comes from here. */
+:root {
+  /* Colour */
+  --concrete: #ECEEEE;
+  --concrete-deep: #DDE1E1;
+  --paper: #F7F8F8;
+  --graphite: #15181C;
+  --graphite-soft: #262B31;
+  --panel: #0E2A47;
+  --signal: #FFC400; /* the sun and the year-one savings figure, nothing else */
+  --ink-muted: #4B525A;
+  --on-dark: #ECEEEE;
+  --on-dark-muted: #A7AEB5;
+  --rule: rgba(21, 24, 28, 0.18);
+  --rule-faint: rgba(21, 24, 28, 0.055);
+  --rule-dark: rgba(236, 238, 238, 0.22);
+  --error: #A3241A;
+  --error-on-dark: #FFA79B;
+
+  /* Type */
+  --f-display: 'Big Shoulders Display Variable', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --f-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --t-xs: 0.75rem;
+  --t-sm: 0.875rem;
+  --t-base: 1rem;
+  --t-md: 1.125rem;
+  --t-lg: 1.5rem;
+  --t-xl: 2.25rem;
+  --t-h2: clamp(2.125rem, 4.2vw, 3.75rem);
+  --t-h1: clamp(2.75rem, min(7.6vw, 13.5vh), 7.25rem);
+  --t-figure: clamp(4rem, min(11.5vw, 21vh), 10.5rem);
+  --t-figure-side: clamp(3.25rem, 5vw, 4.75rem);
+  --lh-tight: 0.9;
+  --lh-body: 1.55;
+
+  /* Space: 4 px base */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 72px;
+  --s-9: 112px;
+
+  /* Layout */
+  --page-max: 1440px;
+  --gutter: clamp(16px, 3.4vw, 48px);
+  --edge: max(var(--gutter), calc((100vw - var(--page-max)) / 2));
+  --gap: 24px;
+  --radius: 0;
+  --line: 1px;
+  --line-heavy: 2px;
+  --touch: 44px;
+
+  /* Motion: mechanical, short, no overshoot */
+  /* Motion: every duration and curve comes from shared/motion.css. */
+}

@@ -1,0 +1,35 @@
+/* Shared motion values. Every page and both kits take their durations and
+   curves from here, so the whole studio moves the same way.
+
+   How the values are meant to be used:
+   - --dur-in with --ease-out for anything arriving; --dur-out for the same
+     thing leaving, so it clears faster than it came.
+   - --dur-micro for small state changes on a control (hover, press, focus).
+   - --dur-max is the ceiling for a timed transition. Motion driven directly
+     by scroll position or a finger is not timed and is not bound by it.
+   - --scale-from is the starting scale for layers that fade in; set
+     transform-origin to the control that opened them and reverse the same
+     transform to close.
+   - Under prefers-reduced-motion the durations shorten and the scale is 1,
+     so layers cross-fade in place.
+   Animate transform and opacity only, and prefer transitions (they retarget
+   when interrupted) over keyframe animations. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-in: 250ms;
+  --dur-out: 150ms;
+  --dur-micro: 150ms;
+  --dur-max: 400ms;
+  --scale-from: 0.95;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-in: 120ms;
+    --dur-out: 80ms;
+    --dur-micro: 80ms;
+    --dur-max: 120ms;
+    --scale-from: 1;
+  }
+}

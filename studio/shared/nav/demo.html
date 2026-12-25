@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en" data-theme="neutral">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Navigation test track</title>
+<link rel="stylesheet" href="../motion.css">
+<link rel="stylesheet" href="./nav.css">
+<style>
+  /* Page palette. The three themes below only change custom properties. */
+  :root {
+    --page: #eceef1; --surface: #fff; --ink: #16181d; --mute: #5a626e; --rule: #d3d7dd; --mark: #16181d;
+    --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color-scheme: light;
+  }
+  :root[data-theme='technical'] {
+    --page: #0f1d26; --surface: #152935; --ink: #d9e6ea; --mute: #8fa9b3; --rule: #2e4654; --mark: #ffb224;
+    --body: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    color-scheme: dark;
+    /* the nav, restyled: square, opaque, hairline */
+    --nav-bg: #152935; --nav-ink: #d9e6ea; --nav-accent: #ffb224; --nav-accent-ink: #0f1d26; --nav-border: #46616f;
+    --nav-radius: 0px; --nav-blur: 0px; --nav-opacity: 100%; --nav-font: var(--body);
+    --nav-label-size: 0.625rem; --nav-label-case: uppercase; --nav-label-track: 0.08em;
+    --nav-shadow: 0 0 0 3px #0f1d26; --nav-page-shadow: 0 0 0 1px #46616f;
+    --nav-icon-stroke: 1.25; --nav-icon-cap: square; --nav-gap: 6px;
+  }
+  :root[data-theme='soft'] {
+    --page: #f3eaec; --surface: #fbf6f6; --ink: #3a2a3b; --mute: #74606f; --rule: #e0d0d6; --mark: #8c4a68;
+    --body: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --nav-bg: #fbf6f6; --nav-ink: #3a2a3b; --nav-accent: #8c4a68; --nav-accent-ink: #fbf6f6; --nav-border: #e6d6dc;
+    --nav-radius: 999px; --nav-blur: 22px; --nav-opacity: 72%; --nav-font: var(--body);
+    --nav-label-size: 0.75rem; --nav-shadow: 0 2px 4px rgb(58 42 59 / 0.06), 0 14px 36px rgb(58 42 59 / 0.16);
+    --nav-page-shadow: 0 30px 80px rgb(58 42 59 / 0.28); --nav-icon-stroke: 1.5; --nav-gap: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.6 var(--body); -webkit-text-size-adjust: 100%; }
+  #page { background: var(--page); min-height: 100vh; }
+  .col { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
+  header.col { padding-top: 4.5rem; padding-bottom: 2rem; }
+  h1 { font: 650 clamp(2.4rem, 9vw, 4.25rem)/1 var(--body); letter-spacing: -0.03em; margin: 0 0 1rem; text-wrap: balance; }
+  h2 { font: 650 1.75rem/1.15 var(--body); letter-spacing: -0.015em; margin: 0 0 0.75rem; }
+  h3 { font: 600 1.0625rem/1.3 var(--body); margin: 0 0 0.35rem; }
+  p { margin: 0 0 1rem; max-width: 62ch; }
+  .lede { font-size: 1.125rem; color: var(--mute); }
+  section { padding: 3.5rem 0; border-top: 1px solid var(--rule); min-height: 78vh; }
+  .checks { list-style: none; margin: 1.5rem 0; padding: 0; border-top: 1px solid var(--rule); }
+  .checks li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.25rem 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--rule); }
+  .checks b { font-weight: 600; color: var(--mark); }
+  .checks span { color: var(--mute); display: block; }
+  @media (max-width: 34rem) { .checks li { grid-template-columns: 1fr; } }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .btn { min-height: 44px; padding: 0 1rem; border: 1px solid var(--ink); background: none; cursor: pointer; border-radius: var(--btn-r, 8px); }
+  .btn.solid { background: var(--ink); color: var(--page); }
+  :root[data-theme='technical'] { --btn-r: 0px; --card-r: 0px; }
+  :root[data-theme='soft'] { --btn-r: 999px; --card-r: 22px; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1rem 0; }
+  :focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+  fieldset.themes { margin: 1.5rem 0 0; padding: 0; display: inline-flex; border: 1px solid var(--ink); border-radius: var(--btn-r, 8px); overflow: hidden; }
+  .themes legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .themes label { display: grid; place-items: center; min-height: 44px; padding: 0 1rem; cursor: pointer; font-size: 0.9375rem; }
+  .themes input { position: absolute; opacity: 0; }
+  .themes label:has(:checked) { background: var(--ink); color: var(--page); }
+  .themes label:has(:focus-visible) { outline: 2px solid var(--mark); outline-offset: -4px; }
+
+  /* tabs: the kit gives structure, the page gives the look */
+  .tabs { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--card-r, 12px); margin: 1.5rem 0; }
+  .tabs [role='tablist'] { border-bottom: 1px solid var(--rule); padding: 0 0.5rem; --nav-accent: var(--mark); }
+  .tabs [role='tab'] { min-height: 48px; padding: 0 1rem; border: 0; background: none; cursor: pointer; color: var(--mute); }
+  .tabs [role='tab'][aria-selected='true'] { color: var(--ink); }
+  .tabs [role='tabpanel'] { padding: 1.25rem 1.25rem 0.5rem; }
+  .reel { display: flex; gap: 0.75rem; overflow-x: auto; padding: 0.25rem 0 1rem; scroll-snap-type: x mandatory; }
+  .reel div { flex: 0 0 62%; min-height: 6.5rem; scroll-snap-align: start; padding: 0.9rem 1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--card-r, 12px); color: var(--mute); }
+  .reel b { display: block; color: var(--ink); }
+
+  .tool { display: grid; gap: 1rem; padding: 1.25rem; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--card-r, 12px); max-width: 30rem; }
+  .tool label, form label, .panel label { display: grid; gap: 0.35rem; font-size: 0.9375rem; }
+  input[type='range'] { width: 100%; accent-color: var(--mark); min-height: 32px; }
+  input[type='text'], input[type='email'], textarea, select { min-height: 46px; padding: 0.55rem 0.75rem; border: 1px solid var(--mute); background: var(--surface); border-radius: min(var(--btn-r, 8px), 18px); font-size: 1rem; }
+  textarea { min-height: 7rem; resize: vertical; }
+  form { display: grid; gap: 1rem; max-width: 30rem; margin-top: 1.5rem; }
+  output { font-variant-numeric: tabular-nums; color: var(--mark); font-weight: 600; }
+  footer { padding: 2rem 0 3rem; color: var(--mute); font-size: 0.875rem; border-top: 1px solid var(--rule); }
+
+  /* detail panel: opened by the page, dismissed by initSwipeBack. Arrives in 250 ms, leaves in 150 ms. */
+  .panel { position: fixed; z-index: 950; inset: 0 0 0 auto; width: min(100%, 32rem); overflow-y: auto; padding: 1rem 1.25rem 3rem; background: var(--surface); border-left: 1px solid var(--rule); transform: translateX(104%); visibility: hidden; transition: transform var(--dur-out, 150ms) var(--ease-out, ease-out), visibility var(--dur-out, 150ms); }
+  .panel[data-open] { transform: none; visibility: visible; transition-duration: var(--dur-in, 250ms); }
+  .panel canvas { width: 100%; height: 150px; display: block; background: var(--page); border: 1px dashed var(--mute); touch-action: none; }
+  .zone { padding: 1rem; border: 1px dashed var(--mute); color: var(--mute); margin: 1rem 0; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .panel { transition: none; } }
+</style>
+</head>
+<body>
+
+<!-- The nav: a plain list of anchor links. Everything else is added by initNav. -->
+<nav data-studio-nav aria-label="Page sections">
+  <ul>
+    <li><a href="#start" data-icon-anim="draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4 2.5 4H5"/></svg><span>Start</span></a></li>
+    <li><a href="#swipe" data-icon-anim="bounce"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/><path d="M3 12h18"/></svg><span>Swipe</span></a></li>
+    <li><a href="#menus" data-icon-anim="fill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Menus</span></a></li>
+    <li><a href="#state" data-icon-anim="fill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg><span>State</span></a></li>
+    <li><a href="#form" data-icon-anim="draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg><span>Form</span></a></li>
+  </ul>
+</nav>
+
+<div id="page" data-nav-page>
+  <header class="col">
+    <h1 data-collapsing-title>Navigation test track</h1>
+    <p class="lede">One navigation bar and its helpers. Each station below tells you what to try and what should happen. Use a phone for the gestures, a keyboard for the rest.</p>
+    <fieldset class="themes">
+      <legend>Theme</legend>
+      <label><input type="radio" name="theme" value="neutral" checked>Neutral</label>
+      <label><input type="radio" name="theme" value="technical">Technical</label>
+      <label><input type="radio" name="theme" value="soft">Soft</label>
+    </fieldset>
+  </header>
+
+  <main>
+    <section id="start"><div class="col">
+      <h2>Scroll, and watch the bar</h2>
+      <p>The bar floats clear of the screen edge on a phone and sits along the top on a wide screen. It should never hide the last line of the page, and it keeps clear of any fixed tag near the bottom edge.</p>
+      <ul class="checks">
+        <li><b>Compact on scroll</b><div>Scroll down<span>The bar drops its labels and draws in. The first upward flick brings it straight back.</span></div></li>
+        <li><b>Floating bar</b><div>Look at the edges<span>Detached from the screen edge, blurred backing, safe-area aware.</span></div></li>
+        <li><b>Compact title</b><div>Scroll past the big title<span>A compact copy eases into the bar, tied to the scroll, and eases out on the way back.</span></div></li>
+        <li><b>Re-tap to return</b><div>Tap the item you are already in<span>First tap goes to the top of this section. A second tap goes to the top of the page.</span></div></li>
+        <li><b>Icon reaction</b><div>Watch the icon as sections change<span>Start draws its stroke, Swipe bounces, Menus and State fill.</span></div></li>
+        <li><b>Haptic tick</b><div>Feel it<span>Android phones give a tiny tick when the section changes. Nothing happens with reduced motion on.</span></div></li>
+      </ul>
+    </div></section>
+
+    <section id="swipe"><div class="col">
+      <h2>Swipe without a fight</h2>
+      <p>Drag the block below sideways. The underline follows your finger and settles on release. Dragging up and down still scrolls the page.</p>
+
+      <div class="tabs" data-swipe-tabs id="how">
+        <div role="tablist" aria-label="Ways to move between panels">
+          <button type="button" role="tab" id="how-t1" aria-controls="how-p1">Touch</button>
+          <button type="button" role="tab" id="how-t2" aria-controls="how-p2">Keyboard</button>
+          <button type="button" role="tab" id="how-t3" aria-controls="how-p3">Still</button>
+        </div>
+        <div data-tab-panels>
+          <div role="tabpanel" id="how-p1" aria-labelledby="how-t1">
+            <h3>Touch</h3>
+            <p>A sideways drag of a quarter of the width, or a quick flick, moves one panel. Less than that springs back.</p>
+            <label>This slider must not move the panel <input type="range" min="0" max="100" value="40" id="tab-range"></label>
+          </div>
+          <div role="tabpanel" id="how-p2" aria-labelledby="how-t2">
+            <h3>Keyboard</h3>
+            <p>Tab to the row of tabs, then use the left and right arrow keys. Home and End jump to the first and last tab.</p>
+          </div>
+          <div role="tabpanel" id="how-p3" aria-labelledby="how-t3">
+            <h3>Still</h3>
+            <p>With reduced motion on, panels switch at once and nothing slides. A swipe still changes the tab on release.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3>A carousel that keeps its own scroll</h3>
+      <div class="reel" id="page-reel" tabindex="0" role="group" aria-label="Sample cards">
+        <div><b>Card one</b>Scroll this row sideways.</div>
+        <div><b>Card two</b>The page and the tabs stay put.</div>
+        <div><b>Card three</b>Native scrolling, untouched.</div>
+        <div><b>Card four</b>End of the row.</div>
+      </div>
+
+      <ul class="checks">
+        <li><b>Swipeable tabs</b><div>Drag the tab block sideways<span>Finger-following underline, arrow keys, proper tab semantics.</span></div></li>
+        <li><b>Drag to dismiss</b><div>Close the panel with a drag<span>Open the panel, then drag it right from any point. Sliders, the canvas, the text field and the card row keep their own drags.</span></div></li>
+      </ul>
+      <div class="row"><button class="btn solid" type="button" id="open-detail">Open the detail panel</button></div>
+    </div></section>
+
+    <section id="menus"><div class="col">
+      <h2>Menus that grow from what you touched</h2>
+      <p>Nothing here appears from nowhere. The round button opens into its menu, the page slides aside for the drawer, and search opens where your thumb already is.</p>
+      <ul class="checks">
+        <li><b>Action menu</b><div>Press the round button<span>It grows into a menu of real actions. Escape, a tap outside or a second press closes it.</span></div></li>
+        <li><b>Item shortcuts</b><div>Hold Swipe or State<span>A shortcuts menu opens after a short hold. Right-click, the Menu key and Shift+F10 open the same menu.</span></div></li>
+        <li><b>Search</b><div>Find something<span>On a phone the field docks at the bottom, above the keyboard. Try "panel", then try "zebra".</span></div></li>
+        <li><b>Section drawer</b><div>Open the section menu<span>The page moves sideways and slightly back. Swipe it left, tap the page or press Escape to close.</span></div></li>
+        <li><b>Badges</b><div>Mark a section as new<span>Send one below, then scroll to that section. It clears itself when you arrive.</span></div></li>
+      </ul>
+      <div class="row">
+        <button class="btn" type="button" id="badge-dot">Send a dot to State</button>
+        <button class="btn" type="button" id="badge-count">Send 3 to Form</button>
+      </div>
+    </div></section>
+
+    <section id="state"><div class="col">
+      <h2>Leave, come back, find it as you left it</h2>
+      <p>Change the two controls, switch the tab above, scroll somewhere odd, then reload. The page returns to the same place with the same values.</p>
+      <div class="tool">
+        <label>Roof panels <output id="panels-out">12</output>
+          <input type="range" id="panels" min="4" max="40" value="12">
+        </label>
+        <label>Mounting
+          <select id="mount"><option>Pitched roof</option><option>Flat roof</option><option>Ground frame</option></select>
+        </label>
+        <div class="row"><button class="btn" type="button" id="reload">Reload the page</button><button class="btn" type="button" id="forget">Forget saved state</button></div>
+      </div>
+      <ul class="checks">
+        <li><b>State memory</b><div>Reload and compare<span>Scroll position, the active tab, these two inputs and whether the detail panel was open.</span></div></li>
+      </ul>
+    </div></section>
+
+    <section id="form"><div class="col">
+      <h2>When you are busy, the nav leaves</h2>
+      <p>Tap into the form. The nav steps out of the way and a small "Show menu" button stays within reach.</p>
+      <form data-focus-mode id="enquiry">
+        <label>Name <input type="text" name="name" autocomplete="name"></label>
+        <label>Email <input type="email" name="email" autocomplete="email"></label>
+        <label>What should we look at? <textarea name="note"></textarea></label>
+        <div class="row"><button class="btn solid" type="submit">Send the note</button></div>
+        <p id="sent" role="status"></p>
+      </form>
+      <ul class="checks">
+        <li><b>Focus mode</b><div>Work in the form<span>The nav hides while you work in the form and returns when you leave it or scroll away.</span></div></li>
+      </ul>
+    </div></section>
+  </main>
+
+  <footer><div class="col"><p id="last-line">End of the track. If you can read this line on a phone, the bar is not covering the last content.</p></div></footer>
+</div>
+
+<aside class="panel" id="detail" aria-label="Detail panel" tabindex="-1">
+  <div class="row"><button class="btn" type="button" id="close-detail">Back</button></div>
+  <h2>Drag me to the right</h2>
+  <p>Start the drag anywhere on this panel. Past a third of its width it leaves; less than that and it springs back.</p>
+  <label>A slider keeps its drag <input type="range" min="0" max="100" value="60" id="detail-range"></label>
+  <p>A canvas keeps its drag (draw on it):</p>
+  <canvas id="pad" width="600" height="300"></canvas>
+  <p>A sideways-scrolling row keeps its scroll:</p>
+  <div class="reel" id="detail-reel"><div><b>One</b>Scroll me.</div><div><b>Two</b>Still the row.</div><div><b>Three</b>End.</div></div>
+  <label>A text field keeps its caret <input type="text" id="detail-text" value="Select this text by dragging"></label>
+  <div class="zone" data-no-swipe id="detail-zone">Anything inside <code>data-no-swipe</code> is left alone too.</div>
+</aside>
+
+<script type="module" src="../badge.js"></script>
+<script type="module">
+  import { initNav, initSwipeTabs, initSwipeBack, remember } from './nav.js';
+
+  const $ = s => document.querySelector(s);
+  const root = document.documentElement;
+
+  // Theme toggle (remembered like any other piece of state).
+  const setTheme = t => { root.dataset.theme = t; $(`[name=theme][value=${t}]`).checked = true; };
+  document.querySelectorAll('[name=theme]').forEach(r => r.addEventListener('change', () => { setTheme(r.value); themeMem.save(); }));
+  const themeMem = remember('theme', () => root.dataset.theme, setTheme);
+  const nextTheme = () => { setTheme({ neutral: 'technical', technical: 'soft', soft: 'neutral' }[root.dataset.theme]); themeMem.save(); };
+
+  // Detail panel: the page opens it, the kit handles the swipe.
+  const panel = $('#detail'), page = $('#page');
+  let opener = null, panelMem = null;
+  const openPanel = () => { opener = document.activeElement; panel.dataset.open = ''; page.inert = true; panel.focus({ preventScroll: true }); panelMem?.save(); };
+  const closePanel = () => { delete panel.dataset.open; page.inert = false; opener?.focus?.({ preventScroll: true }); panelMem?.save(); };
+  $('#open-detail').addEventListener('click', openPanel);
+  $('#close-detail').addEventListener('click', closePanel);
+  panel.addEventListener('keydown', e => e.key === 'Escape' && closePanel());
+  initSwipeBack(panel, { onBack: closePanel });
+  panelMem = remember('panel', () => 'open' in panel.dataset, v => v && openPanel());
+
+  // A canvas that wants its own drags.
+  const pad = $('#pad'), ctx = pad.getContext('2d');
+  pad.addEventListener('pointermove', e => {
+    if (!e.buttons && e.pointerType === 'mouse') return;
+    const r = pad.getBoundingClientRect();
+    ctx.fillStyle = getComputedStyle(root).getPropertyValue('--mark');
+    ctx.fillRect(((e.clientX - r.left) / r.width) * pad.width - 3, ((e.clientY - r.top) / r.height) * pad.height - 3, 6, 6);
+    pad.dataset.drawn = (+pad.dataset.drawn || 0) + 1;
+  });
+
+  const tabs = initSwipeTabs($('#how'));
+
+  // Registered state: two tool inputs.
+  const panels = $('#panels'), mount = $('#mount'), out = $('#panels-out');
+  const show = () => { out.textContent = panels.value; };
+  panels.addEventListener('input', show);
+  const toolMem = remember('tool', () => ({ n: panels.value, m: mount.value }), s => { panels.value = s.n; mount.value = s.m; show(); });
+  $('#reload').addEventListener('click', () => location.reload());
+  $('#forget').addEventListener('click', () => { addEventListener('pagehide', () => sessionStorage.clear()); location.reload(); });
+
+  const topics = [
+    { label: 'Compact on scroll', hint: 'Start', href: '#start' },
+    { label: 'Compact title', hint: 'Start', href: '#start' },
+    { label: 'Re-tap to return', hint: 'Start', href: '#start' },
+    { label: 'Swipeable tabs', hint: 'Swipe', href: '#how' },
+    { label: 'Drag-to-dismiss panel', hint: 'Swipe', href: '#swipe' },
+    { label: 'Action menu', hint: 'Menus', href: '#menus' },
+    { label: 'Item shortcuts', hint: 'Menus', href: '#menus' },
+    { label: 'Search', hint: 'Menus', href: '#menus' },
+    { label: 'Section drawer', hint: 'Menus', href: '#menus' },
+    { label: 'Badges', hint: 'Menus', href: '#menus' },
+    { label: 'State memory', hint: 'State', href: '#state' },
+    { label: 'Focus mode', hint: 'Form', href: '#form' },
+    { label: 'Open the detail panel', hint: 'Action', onSelect: openPanel },
+  ];
+
+  const nav = initNav($('[data-studio-nav]'), {
+    actions: [
+      { label: 'Open the detail panel', onSelect: openPanel },
+      { label: 'Send a dot to State', onSelect: () => nav.setBadge('state', { dot: true }) },
+      { label: 'Switch theme', onSelect: nextTheme },
+      { label: 'Write a note', href: '#form' },
+    ],
+    shortcuts: {
+      swipe: [{ label: 'Jump to the tabs', href: '#how' }, { label: 'Open the detail panel', onSelect: openPanel }],
+      state: [{ label: 'Reload and restore', onSelect: () => location.reload() }, { label: 'Go to the inputs', href: '#state' }],
+    },
+    search: q => topics.filter(t => t.label.toLowerCase().includes(q.toLowerCase())),
+    drawer: [
+      { label: 'Start', hint: 'Scrolling, title, tap again', href: '#start' },
+      { label: 'Swipe', hint: 'Tabs and the detail panel', href: '#swipe' },
+      { label: 'Menus', hint: 'Action menu, shortcuts, search, badges', href: '#menus' },
+      { label: 'State', hint: 'What the page remembers', href: '#state' },
+      { label: 'Form', hint: 'Focus mode', href: '#form' },
+    ],
+  });
+  $('#badge-dot').addEventListener('click', () => nav.setBadge('state', { dot: true }));
+  $('#badge-count').addEventListener('click', () => nav.setBadge('form', { count: 3 }));
+  $('#enquiry').addEventListener('submit', e => { e.preventDefault(); $('#sent').textContent = 'Note sent. Nothing left the page; this is a test form.'; });
+
+  window.__nav = nav; window.__tabs = tabs; // for the test script only
+</script>
+</body>
+</html>
