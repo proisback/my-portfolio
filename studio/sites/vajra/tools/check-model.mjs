@@ -29,6 +29,27 @@ ok(errs({ ...base, n: 36 }).some((m) => /overlap/.test(m.msg)), '36 x 18 on 180 
 ok(errs({ ...base, n: 20 }).some((m) => /foul each other/.test(m.msg)), '20 x 18 on 180: nuts foul');
 ok(errs({ ...base, bc: 40, hole: 60 }).some((m) => /Increase the bolt circle first/.test(m.msg)), 'tiny bolt circle says increase it first');
 ok(validate({ ...base, bc: 196 }).some((m) => m.level === 'warn' && /overhang/.test(m.msg)), 'nut overhanging the rim warns');
+// the verifier's case: the nut stays inside the rim, so the message must not call it an overhang
+{
+  const m = validate({ ...base, type: 'bl', od: 60, bore: 10, t: 8, bc: 44, n: 4, hole: 10 }).find((x) => /rim/.test(x.msg) && /nut/.test(x.msg));
+  ok(m && /clears the rim by only 0\.5 mm/.test(m.msg) && !/overhang/.test(m.msg), 'blind 60x8, 4 x 10 on 44: nut clears the rim by only 0.5 mm, no negative overhang');
+}
+// no message anywhere prints a negative length
+{
+  const NEG = /(?:^|[\s(\u00d8])-\d/;
+  let seenMsgs = 0, clears = 0, hangs = 0;
+  for (const type of ['wn', 'so', 'bl']) for (const od of [60, 75, 90, 120, 165, 220, 340, 530, 900, 1200]) for (const bcF of [0.3, 0.5, 0.62, 0.7, 0.74, 0.8, 0.85, 0.9, 0.95, 1.02]) for (const boreF of [0.1, 0.3, 0.5, 0.7, 0.95]) for (const hole of [10, 14, 18, 26, 39, 60]) for (const nn of [4, 8, 20, 40]) for (const t of [8, 22, 120]) {
+    const p = { ...base, type, od, bore: Math.max(type === 'bl' ? 10 : 10, Math.round(od * boreF)), pipe: Math.round(od * boreF) + 12, t, bc: Math.round(od * bcF), n: nn, hole };
+    for (const m of validate(p)) {
+      seenMsgs++;
+      if (/clears the rim by only/.test(m.msg)) clears++;
+      if (/overhang the rim by/.test(m.msg)) hangs++;
+      if (NEG.test(m.msg)) { ok(false, `negative length in a message: ${JSON.stringify(p)} -> ${m.msg}`); }
+    }
+  }
+  ok(seenMsgs > 10000 && clears > 0 && hangs > 0, `message grid ran (${seenMsgs} messages, ${clears} clear, ${hangs} overhang)`);
+  n++; // the grid itself counts as one check when no negative was found
+}
 // every accepted part has nut room at the hub and between holes
 let acc = 0;
 for (const type of ['wn', 'so', 'bl']) for (const od of [120, 220, 340, 530, 900]) for (const bcF of [0.7, 0.8, 0.88]) for (const boreF of [0.3, 0.45, 0.6, 0.7]) for (const hole of [14, 18, 26, 33]) for (const nn of [4, 8, 16, 28]) {

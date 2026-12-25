@@ -12,6 +12,7 @@ export const BIG_STEP = 1500; // above this the fit shown is capped
 export const CAP_BIG = 75;
 export const CAP_FIRST = 60;
 export const NEW_TO_HEIGHT = 3000; // anyone whose highest is below this gets the full health note
+export const EXPERT_GRADE = 4; // a route at this grade is never a first multi-day trek
 export const STRETCH_GRADE = 2; // being one fitness step short is accepted only up to this grade
 
 const SHOULDER = {
@@ -60,6 +61,9 @@ export function score(a, rules = DEFAULT_RULES) {
     if (overCap && !lowCamp) {
       const enough = Math.ceil((t.maxAlt - rules.maxStep) / 100) * 100;
       no.push({ k: 'altitude', text: `Altitude jump too large. It tops out at ${fmtM(t.maxAlt)} and its highest camp is at ${fmtM(top)}. That is ${fmtM(step)} above your highest so far, and we cap a step at ${fmtM(rules.maxStep)} when the camps are above ${fmtM(FIRST_CAMP)}. A trek that takes you to ${fmtM(enough)} first would change this.` });
+    }
+    if (!a.trekked && t.grade >= EXPERT_GRADE) {
+      no.push({ k: 'experience', text: `Not a first trek. ${t.name} is graded ${t.gradeName.toLowerCase()}: ${t.days.length} days on the trail to ${fmtM(t.maxAlt)}. We take people on it once they have finished a trek of three days or more.` });
     }
     if (fd <= -2) {
       no.push({ k: 'fitness', text: `Fitness gap. This one needs "${needFit}". That is two steps above where you are today. Reaching ${t.grade > STRETCH_GRADE ? 'it' : 'the step below it'} would change this.` });
@@ -135,6 +139,9 @@ export function score(a, rules = DEFAULT_RULES) {
   // Best fit first. Equal fits go to the easier grade, then the lower top.
   const fits = out.filter((r) => !r.no.length).sort((x, y) => y.total - x.total || x.trek.grade - y.trek.grade || x.trek.maxAlt - y.trek.maxAlt);
   const outs = out.filter((r) => r.no.length).sort((x, y) => x.no.length - y.no.length || y.total - x.total);
+  // Someone who has not trekked is pointed at the best lower-graded trek that does fit, as the way in.
+  const way = fits.find((r) => r.trek.grade < EXPERT_GRADE);
+  outs.forEach((r) => { const n = r.no.find((x) => x.k === 'experience'); if (n && way) n.text += ` ${way.trek.name} fits you now and would count.`; });
   return { fits, outs };
 }
 

@@ -411,7 +411,8 @@ export function initNav(root, o = {}) {
     const x = btn('sn-x', L.close, ic(CROSS), () => shut());
     const dr = add(h('div', { class: 'sn-drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': L.menu, hidden: '' }, x,
       h('ul', {}, ...list.map(m => {
-        const a = h('a', { href: m.href }, h('b', {}, m.label), m.hint && h('small', {}, m.hint));
+        // a row that runs an action has no address of its own; without one a link cannot take keyboard focus
+        const a = h('a', { href: m.href || '#' }, h('b', {}, m.label), m.hint && h('small', {}, m.hint));
         // wait for the page to slide back before measuring where the section is
         a.onclick = e => { e.preventDefault(); shut(0); setTimeout(() => (m.onSelect ? m.onSelect() : go(m.href)), ms('--dur-out', 150) + 20); };
         return h('li', {}, a);

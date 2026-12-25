@@ -18,14 +18,14 @@ fs.rmSync(dir, { recursive: true, force: true });
   }), [sel, off, ms]);
   await wait(900);
   // two numbers in, one figure out
-  await glide('.hero-slab', 60, 1100); await wait(500);
+  await glide('.hero-slab', 60, 800); await wait(300);
   await glide('#q-bill', 330, 900);
   await page.locator('#q-bill').tap(); await wait(300); await page.keyboard.press('Control+A'); await page.keyboard.type('72000', { delay: 90 }); await wait(500);
   await page.locator('#q-bill').blur();
   await glide('.hero-slab', 60, 700); await wait(900);
   // the sun crosses the roof as the page scrolls
   await glide('#sun-stage', 420, 1200); await wait(300);
-  await glide('#sun-stage', 66, 4400); await wait(500);
+  await glide('#sun-stage', 66, 3600); await wait(400);
   // take the controls: December, then drag the model through the afternoon
   await page.selectOption('#sun-month-exact', '11'); await wait(700);
   const box = await page.locator('#sun-canvas').boundingBox();
@@ -41,19 +41,19 @@ fs.rmSync(dir, { recursive: true, force: true });
   await page.locator('#assumptions summary').tap(); await wait(800);
   await page.locator('#a-genPerKw').tap(); await wait(250); await page.keyboard.press('Control+A'); await page.keyboard.type('4.4', { delay: 120 }); await wait(800);
   await page.locator('#assume-sheet .pk-x').tap(); await wait(600);
-  await glide('#results', 120, 1100); await wait(1100);
+  await glide('#results', 120, 900); await wait(800);
   // survey request
-  await glide('#survey-form', 110, 1400); await wait(300);
-  await page.locator('#f-name').tap(); await page.keyboard.type('Anjali Kulkarni', { delay: 32 });
+  await glide('#survey-form', 110, 1000); await wait(300);
+  await page.locator('#f-name').tap(); await page.keyboard.type('Anjali Kulkarni', { delay: 22 });
   await page.selectOption('#f-role', { index: 1 });
-  await page.locator('#f-phone').tap(); await page.keyboard.type('98220 12345', { delay: 32 });
+  await page.locator('#f-phone').tap(); await page.keyboard.type('98220 12345', { delay: 22 });
   await glide('#f-org', 200, 500);
-  await page.locator('#f-org').tap(); await page.keyboard.type('Sahyadri Heights CHS', { delay: 30 });
+  await page.locator('#f-org').tap(); await page.keyboard.type('Sahyadri Heights CHS', { delay: 20 });
   await page.locator('#f-pin').tap(); await page.keyboard.type('411018', { delay: 45 });
   await page.locator('#f-pin').blur();
   await glide('#f-send', 520, 700);
   await page.locator('#f-send').tap(); await wait(1500);
-  await glide('#confirm', 70, 800); await wait(1900);
+  await glide('#confirm', 70, 700); await wait(1500);
   console.log('seconds', ((Date.now() - t0) / 1000).toFixed(1));
   console.log(await page.evaluate(() => [document.querySelector('#bill').value, document.querySelector('#a-genPerKw').value, document.querySelector('[data-cap="estimate"]').textContent].join(' | ')));
   await ctx.close(); await browser.close();

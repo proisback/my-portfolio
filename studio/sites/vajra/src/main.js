@@ -252,6 +252,10 @@ function totals() {
   return { pcs, kg, lead, plan, leadText: plan ? 'Ask us' : `${lead} to ${lead + 1}` };
 }
 
+// A line holds 5,000 pieces at most. When that cuts a quantity, the row says how many were left out.
+const QMAX = 5000;
+let capNote = null; // { id, text }, shown on that line until its quantity next changes
+const capText = (lost) => `A line holds ${nf(QMAX, 0)} pieces at most, so ${nf(lost, 0)} ${lost === 1 ? 'piece was' : 'pieces were'} not added. Give the full quantity in the request notes.`;
 function cell(tag, cls, label, ...kids) {
   const c = el(tag, cls);
   if (label) c.dataset.l = label;
@@ -287,11 +291,13 @@ function renderLines(focus) {
     const box = el('div', 'num__box');
     const mk = (dir, txt) => { const b = el('button', '', txt); b.type = 'button'; b.dataset.q = dir; b.setAttribute('aria-label', `${dir > 0 ? 'Increase' : 'Decrease'} quantity of line ${i + 1}`); return b; };
     const inp = el('input');
-    Object.assign(inp, { type: 'number', min: 1, max: 5000, step: 1, value: l.p.qty, inputMode: 'numeric' });
+    Object.assign(inp, { type: 'number', min: 1, max: QMAX, step: 1, value: l.p.qty, inputMode: 'numeric' });
     inp.setAttribute('aria-label', `Quantity of line ${i + 1}`);
     box.append(mk(-1, '\u2212'), inp, span('num__unit', 'pcs'), mk(1, '+'));
     const acts = cell('td', 'q-acts', '', actBtn('edit', 'Edit', `Edit line ${i + 1} in the configurator`), actBtn('dup', 'Duplicate', `Duplicate line ${i + 1}`), actBtn('rm', 'Remove', `Remove line ${i + 1}, ${code}`));
-    tr.append(th, part, mat, cell('td', '', 'Quantity', box), cell('td', 'r', 'Each', kgText(w.kg)), cell('td', 'r', 'Line', kgText(w.lineKg)), cell('td', 'r', 'Lead', leadWk(lt)), acts);
+    const qty = cell('td', '', 'Quantity', box);
+    if (capNote?.id === l.id) { const note = span('q-note q-note--cap', capNote.text); note.setAttribute('role', 'status'); qty.append(note); }
+    tr.append(th, part, mat, qty, cell('td', 'r', 'Each', kgText(w.kg)), cell('td', 'r', 'Line', kgText(w.lineKg)), cell('td', 'r', 'Lead', leadWk(lt)), acts);
     return tr;
   }));
 
@@ -358,9 +364,11 @@ cfg.addEventListener('submit', (e) => {
   // The same part twice is one line with a larger quantity, not two lines.
   const twin = lines.find((l) => partCode(l.p, l.a) === code && l.std === std);
   if (twin) {
-    twin.p.qty = Math.min(5000, twin.p.qty + p.qty);
+    const want = twin.p.qty + p.qty, lost = Math.max(0, want - QMAX);
+    twin.p.qty = Math.min(QMAX, want);
+    capNote = lost ? { id: twin.id, text: capText(lost) } : null;
     renderLines();
-    status.replaceChildren(`Line ${pad2(lines.indexOf(twin) + 1)} is this same part, so its quantity is now ${nf(twin.p.qty, 0)}. `, link);
+    status.replaceChildren(`Line ${pad2(lines.indexOf(twin) + 1)} is this same part, so its quantity is now ${nf(twin.p.qty, 0)}. ${lost ? capText(lost) + ' ' : ''}`, link);
   } else {
     lines.push({ id: ++lineSeq, p: { ...p }, a: { ...a }, std });
     renderLines();
@@ -429,14 +437,16 @@ $('#qBody').addEventListener('click', (e) => {
   if (act === 'dup') return duplicateLine(id);
   if (act === 'edit') return editLine(id);
   const b = e.target.closest('button[data-q]');
-  if (b) { lines[i].p.qty = Math.min(5000, Math.max(1, lines[i].p.qty + Number(b.dataset.q))); renderLines(`#qBody tr[data-id="${id}"] button[data-q="${b.dataset.q}"]`); }
+  if (b) { const want = lines[i].p.qty + Number(b.dataset.q); capNote = want > QMAX ? { id, text: `A line holds ${nf(QMAX, 0)} pieces at most. Give a larger quantity in the request notes.` } : null; lines[i].p.qty = Math.min(QMAX, Math.max(1, want)); renderLines(`#qBody tr[data-id="${id}"] button[data-q="${b.dataset.q}"]`); }
 });
 $('#qBody').addEventListener('change', (e) => {
   if (e.target.tagName !== 'INPUT') return;
   const tr = e.target.closest('tr');
   const l = lines.find((x) => x.id === Number(tr.dataset.id));
   const v = Math.round(Number(e.target.value));
-  l.p.qty = Number.isFinite(v) && e.target.value.trim() !== '' ? Math.min(5000, Math.max(1, v)) : l.p.qty;
+  const typed = Number.isFinite(v) && e.target.value.trim() !== '';
+  capNote = typed && v > QMAX ? { id: l.id, text: capText(v - QMAX) } : null;
+  l.p.qty = typed ? Math.min(QMAX, Math.max(1, v)) : l.p.qty;
   renderLines(); // focus stays wherever the visitor has just moved it
 });
 $('#clearBtn').addEventListener('click', (e) => clearList(e.currentTarget));
@@ -818,6 +828,18 @@ try {
   });
 } catch (err) { console.debug('navigation kit did not start', err); }
 { const f = $('.sn-field input'); if (f) f.placeholder = 'Find a size or term'; }
+// Enlarged text: when the brand would touch the first item or the sheet-index label, keep the mark and drop the words.
+function fitBar() {
+  const root = $('[data-studio-nav]'), b = $('.brand'), first = $('[data-studio-nav] > ul > li'), bg = $('.sn-burger');
+  if (!root || !b) return;
+  root.classList.remove('bar-tight', 'bar-tighter');
+  if (!matchMedia('(min-width: 768px)').matches) return;
+  const box = (e) => (e && e.getClientRects().length ? e.getBoundingClientRect() : null);
+  const hit = (l, r) => { const a = box(l), c = box(r); return !!a && !!c && a.right > c.left - 8 && a.left < c.right; };
+  if (hit(b, first) || hit(bg, b)) root.classList.add('bar-tight');   // brand: mark only
+  if (hit(b, first) || hit(bg, b)) root.classList.add('bar-tighter'); // still touching: sheet-index label goes too
+}
+fitBar(); addEventListener('resize', fitBar); addEventListener('load', fitBar); document.fonts?.ready.then(fitBar);
 // The drawer and the search dock are layers too: one history entry while either is open.
 {
   const root = $('[data-studio-nav]'), html = document.documentElement;

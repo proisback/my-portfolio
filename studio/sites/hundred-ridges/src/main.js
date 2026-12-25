@@ -312,6 +312,7 @@ function answers() {
     fitness: Number(fd.get('fitness')) || 2,
     highest: Number(fd.get('highest')),
     cold: Number(fd.get('cold')) || 2,
+    trekked: fd.get('trekked') === '1',
   };
 }
 function rules() {
@@ -349,7 +350,7 @@ function noteBad(input, err, what, used) {
   err.textContent = bad ? `${what} must be a whole number from ${input.min} to ${input.max}. The ranking is using ${used} until you change it.` : '';
   if (bad) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
 }
-const OUT_ACTION = { season: 'See when it runs', group: 'See dates with room', time: 'See the day table', altitude: 'See its profile', fitness: 'See the day table' };
+const OUT_ACTION = { season: 'See when it runs', group: 'See dates with room', time: 'See the day table', altitude: 'See its profile', fitness: 'See the day table', experience: 'See the day table' };
 
 function renderMatch() {
   const a = answers(), ru = rules();
@@ -442,6 +443,7 @@ function applyAnswers(o) {
   const e = matcher.elements;
   const put = (name, v) => { if (v != null && e[name]) e[name].value = String(v); };
   ['month', 'days', 'group', 'fitness', 'cold', 'travelDays', 'maxStep', 'sleepGuide'].forEach((k) => put(k, o[k]));
+  if (o.trekked != null) put('trekked', o.trekked ? 1 : 0);
   if (o.highest != null) { if (altSlider) altSlider.value = o.highest; else e.highest.value = o.highest; }
   $$('.stepper input', matcher).forEach((i) => i.dispatchEvent(new Event('input')));
 }
@@ -622,7 +624,7 @@ if (form) {
     if (!lastAnswers || !lastResult) return '';
     const a = lastAnswers, r = [...lastResult.fits, ...lastResult.outs].find((x) => x.trek.id === id);
     const verdict = !r ? '' : r.no.length ? ` The matcher ruled ${r.trek.name} out: ${r.no.map((n) => n.text.slice(0, n.text.indexOf('. '))).join(', ').toLowerCase()}.` : r.firstStep ? ` ${r.trek.name} came up as a first step with conditions.` : ` ${r.trek.name} scored ${r.total} of 100.`;
-    return `${MONTHS_LONG[a.month - 1]}, ${a.days} days of leave, ${a.group === 1 ? 'one person' : a.group + ' people'}. Fitness: ${FITNESS[a.fitness - 1].toLowerCase()}. Highest slept or walked: ${a.highest === 0 ? 'sea level' : fmtM(a.highest)}.${verdict}`;
+    return `${MONTHS_LONG[a.month - 1]}, ${a.days} days of leave, ${a.group === 1 ? 'one person' : a.group + ' people'}. Fitness: ${FITNESS[a.fitness - 1].toLowerCase()}. ${a.trekked ? 'Has finished a trek of three days or more' : 'Has not finished a trek of three days or more'}. Highest slept or walked: ${a.highest === 0 ? 'sea level' : fmtM(a.highest)}.${verdict}`;
   };
   $('#r-context-x').addEventListener('click', () => { setContext(''); saveDraft(); el.name.focus(); });
 
@@ -806,7 +808,7 @@ try {
   nav = initNav($('[data-studio-nav]'), {
     title: 'Hundred Ridges',
     actions: [
-      { label: 'Answer six questions', href: '#match' },
+      { label: 'Answer seven questions', href: '#match' },
       { label: 'Request a place', href: '#request' },
       { label: 'Stand on Hampta Pass', onSelect: () => goWalk(CAMPS.find((c) => c.name === 'Hampta Pass').f) },
     ],

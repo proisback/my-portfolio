@@ -185,6 +185,27 @@ try {
   ok('no sideways overflow', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await ctx.close();
 } catch (e) { ok('flow ran to the end', false, String(e.message).split('\n').slice(0, 2).join(' ')); }
+// ---------- the 5,000-piece cap is never silent (typed key by key, in a fresh page)
+{
+  const c = await open();
+  const pg = c.page;
+  await pg.locator('#i-qty').scrollIntoViewIfNeeded();
+  const typeQty = async (sel, digits) => { await pg.locator(sel).click(); await pg.keyboard.press('Control+a'); for (const ch of digits) await pg.keyboard.press(ch); };
+  await typeQty('#i-qty', '3000'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(900);
+  await pg.locator('#i-qty').press('Enter'); await pg.waitForTimeout(400);
+  const st = await T(pg, '#addStatus');
+  ok('3,000 added twice: the status says 1,000 pieces were not added and why', /quantity is now 5,000/.test(st) && /holds 5,000 pieces at most, so 1,000 pieces were not added/.test(st), st);
+  ok('the capped line carries the same note', /1,000 pieces were not added/.test(await T(pg, '#qBody .q-note--cap').catch(() => '')));
+  await pg.locator('#qBody tr input').first().scrollIntoViewIfNeeded();
+  await typeQty('#qBody tr input', '9000'); await pg.keyboard.press('Tab'); await pg.waitForTimeout(300);
+  const note = await T(pg, '#qBody .q-note--cap').catch(() => '');
+  ok('9,000 typed in the quote list: the line shows 5,000 and says 4,000 were not added', (await pg.inputValue('#qBody tr input')) === '5000' && /so 4,000 pieces were not added/.test(note), note);
+  await typeQty('#qBody tr input', '120'); await pg.keyboard.press('Tab'); await pg.waitForTimeout(300);
+  ok('a quantity inside the limit clears the note', (await pg.locator('#qBody .q-note--cap').count()) === 0 && (await pg.inputValue('#qBody tr input')) === '120');
+  const negs = await pg.evaluate(() => document.body.innerText.match(/(?:by|only|of)\s-\d[\d.]*\s?mm/g));
+  ok('no negative length printed on the page', !negs, String(negs));
+  await c.ctx?.close?.();
+}
 console.log(results.join('\n'));
 console.log(`\n${mode}: ${results.length - fail} of ${results.length} passed`);
 await browser.close();

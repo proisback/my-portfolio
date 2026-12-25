@@ -280,8 +280,8 @@ function signed(v) { return v < 0 ? `-${rupees(-v)}` : rupees(v); }
 
 // What is left on the bill, named from the same inputs the calculator used.
 function remainParts(s, res) {
-  const parts = ['fixed charges and taxes'];
+  const parts = ['fixed charges', 'taxes'];
   if (s.creditRate < 100) parts.push('units credited at less than full value');
   if (res.coverage < 0.995) parts.push('the units the system does not cover');
-  return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
 }

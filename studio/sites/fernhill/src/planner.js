@@ -10,8 +10,10 @@ import { toast, initAccordion, initTooltip } from '../../../shared/parts/parts.j
 
 const FLAT_FEE = 45000;
 // The two ways of paying are called "about the same" when what they take differs by less
-// than this share of the plan's ending amount (0.1%). Inside it neither is called dearer.
-const TIE_BAND = 0.001;
+// than this share of the larger of the two amounts taken (1%). Inside it neither is called
+// dearer. Measured against the fees, not the ending amount: on a short plan the ending
+// amount is so much larger than either fee that a real gap would pass as a tie.
+const TIE_BAND = 0.01;
 // The essay's stepped-up saver, for the one sentence in passage 6 that quotes a level point.
 const ESSAY_STEP = { monthly: 25000, years: 30, ret: 0.10, stepUp: 0.08, pct: 0.01, flatFee: FLAT_FEE, feeGrowth: 0.06 };
 
@@ -355,7 +357,7 @@ export function initPlanner() {
     mark('pct-total', rupeesShort(t.pctTotal), t.pctTotal > t.flatTotal);
     mark('flat-total', rupeesShort(t.flatTotal), t.flatTotal > t.pctTotal);
     const diff = t.pctTaken - t.flatTaken;
-    const tie = Math.abs(diff) <= t.end * TIE_BAND;
+    const tie = Math.abs(diff) <= Math.max(t.pctTaken, t.flatTaken) * TIE_BAND;
     mark('pct-taken', rupeesShort(t.pctTaken), !tie && diff > 0);
     mark('flat-taken', rupeesShort(t.flatTaken), !tie && diff < 0);
     setOut('fees-caption', `Your ${goal.name.toLowerCase().replace(/^a /, '')} plan from the planner: ${rupees(monthly)} a month, ${step > 0 ? `rising ${pctText(step)}% a year` : 'held flat'}, at an assumed ${pctText(ret)}% before any cost of advice. It ends at ${rupeesShort(t.end)}.`);

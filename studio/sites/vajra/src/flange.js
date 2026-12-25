@@ -251,7 +251,10 @@ export function validate(p, a = DEFAULT_ASSUME) {
   if (edge < 3) {
     err('bc', `Bolt holes break through the rim. With ${O}${fmt(p.hole)} holes on a ${O}${fmt(p.od)} flange the bolt circle can be ${O}${fmt(p.od - p.hole - 6)} at most (3 mm of steel outside each hole).`);
   } else if (rim < bolt.corner / 2 + 1) {
-    warn('bc', `The ${nut} is ${across} mm across its corners and would overhang the rim by ${fmt(bolt.corner / 2 - rim)} mm. Use a bolt circle of ${O}${Math.floor(p.od - bolt.corner - 2)} or less, or a larger outer diameter.`);
+    // Positive: the nut corner passes the rim. Zero or negative: it stays inside, but with under 1 mm to spare.
+    const over = Math.round((bolt.corner / 2 - rim) * 10) / 10;
+    const how = over > 0 ? `would overhang the rim by ${fmt(over)} mm` : over === 0 ? 'would sit flush with the rim' : `clears the rim by only ${fmt(-over)} mm`;
+    warn('bc', `The ${nut} is ${across} mm across its corners and ${how}. Use a bolt circle of ${O}${Math.floor(p.od - bolt.corner - 2)} or less, or a larger outer diameter.`);
   } else if (edge < p.hole / 2) {
     warn('bc', `Only ${fmt(edge)} mm of steel between hole and rim. We normally keep half a hole diameter (${fmt(p.hole / 2)} mm). Machinable, but check it against your gasket and bolting.`);
   }
@@ -270,7 +273,10 @@ export function validate(p, a = DEFAULT_ASSUME) {
 
   // 4. Bore, weld end and hub must clear the gasket face and the nuts.
   const seat = `nuts on a ${O}${fmt(p.bc)} bolt circle need everything inside ${O}${fmt(d.seatD)} (${across} mm across the corners of an ${nut}, plus ${NUT_GAP} mm each side)`;
-  if (p.type !== 'bl') {
+  if (p.type !== 'bl' && d.seatD < 22) {
+    // The nuts nearly meet in the middle: there is no hub size to suggest, so say that instead of a negative diameter.
+    err('bc', `No room for a hub inside the nuts: an ${nut} is ${across} mm across its corners and the bolt circle is only ${O}${fmt(p.bc)}. Use a bolt circle of ${O}${Math.ceil(bolt.corner + 2 * NUT_GAP + 22)} or more, or smaller holes.`);
+  } else if (p.type !== 'bl') {
     const maxFace = Math.floor(d.rfD - 2 * FACE_LAND);
     if (p.bore > maxFace) {
       err('bore', `Bore ${O}${fmt(p.bore)} leaves less than ${FACE_LAND} mm of gasket face inside the bolt holes. With this bolt circle and hole size the largest bore is ${O}${maxFace}.`);

@@ -188,17 +188,36 @@ for (const t of TREKS) {
 if (ROUTE_KM !== walkKm(TREKS.find((t) => t.id === 'hampta'))) throw new Error('Hampta: the scrubber ends at ' + ROUTE_KM + ' km but the day rows add up to ' + walkKm(TREKS.find((t) => t.id === 'hampta')));
 if (Math.abs(ROUTE_DRAWN_KM - ROUTE_KM) > 0.75) throw new Error('Hampta: drawn route and day table disagree on distance');
 hs.forEach((d, i) => { if (Math.abs(d.drawn - d.km) > 1.25) throw new Error(`Hampta day ${i + 1}: drawn ${d.drawn.toFixed(1)} km, stated ${d.km} km`); });
-// Sleeping height: recompute each trek's largest rise straight from the rows and compare with what the page will say.
+// Sleeping height: recount both figures for every trek straight from the day table, with code that
+// shares nothing with src/treks.js, and compare with the sentences the page will print.
+const RISES = {};
 for (const t of TREKS) {
-  let max = 0, at = 0;
-  for (let i = 1; i < t.days.length; i++) { const g = t.days[i].camp - t.days[i - 1].camp; if (t.days[i].camp > 3000 && g > max) { max = g; at = i + 1; } }
+  const camps = t.days.map((d) => d.camp);
+  let any = 0, anyNight = 0, high = 0, highNight = 0;
+  for (let i = 1; i < camps.length; i++) {
+    const g = camps[i] - camps[i - 1];
+    if (g > any) { any = g; anyNight = i + 1; }
+    if (camps[i] > 3000 && g > high) { high = g; highNight = i + 1; }
+  }
+  const firstUp = camps[0] - t.meetAlt;
   const notes = heightNotes(t);
-  const said = notes.join(' ');
-  if (max > 0 && !said.includes(`${num(max)} m, on night ${at}`)) throw new Error(`${t.name}: largest sleeping rise is ${max} m on night ${at}, and the page does not say so`);
-  if (max > 500 && !notes.some((n) => n.startsWith(`Night ${at}, at`) && n.includes(`${num(max)} m higher`))) throw new Error(`${t.name}: night ${at} rises ${max} m and has no note`);
-  if (max <= 500 && notes.some((n) => n.startsWith('Night '))) throw new Error(`${t.name}: a night is flagged that the rows do not show`);
-  for (let i = 1; i < t.days.length; i++) { const g = t.days[i].camp - t.days[i - 1].camp; if (t.days[i].camp > 3000 && g > 500 && !notes.some((n) => n.startsWith(`Night ${i + 1}, at`))) throw new Error(`${t.name}: night ${i + 1} rises ${g} m and is not named`); }
+  const said = notes[0];
+  RISES[t.id] = { any, anyNight, high, highNight, firstUp };
+  const m1 = /Largest rise between two nights: ([\d,]+) m, on night (\d+)/.exec(said);
+  if (!m1 || Number(m1[1].replace(/,/g, '')) !== any || Number(m1[2]) !== anyNight) throw new Error(`${t.name}: largest rise between two nights is ${any} m on night ${anyNight}; the page says "${said}"`);
+  const m2 = /Largest rise to a camp above 3,000 m: ([\d,]+) m, on night (\d+)/.exec(said);
+  if (high !== any || highNight !== anyNight) { if (!m2 || Number(m2[1].replace(/,/g, '')) !== high || Number(m2[2]) !== highNight) throw new Error(`${t.name}: largest rise above 3,000 m is ${high} m on night ${highNight}; the page says "${said}"`); }
+  else if (m2) throw new Error(`${t.name}: a second figure is printed that the rows do not need`);
+  const m3 = /The first night, at [\d,]+ m, is ([\d,]+) m above/.exec(said);
+  if (firstUp > 0 && (!m3 || Number(m3[1].replace(/,/g, '')) !== firstUp)) throw new Error(`${t.name}: first night is ${firstUp} m above the meeting town; the page says "${said}"`);
+  if ((high > 500) !== /more than the 500 m a night/.test(said)) throw new Error(`${t.name}: the over-the-guide sentence disagrees with ${high} m`);
+  for (let i = 1; i < camps.length; i++) {
+    const g = camps[i] - camps[i - 1], named = notes.find((n) => n.startsWith(`Night ${i + 1}, at`));
+    if (camps[i] > 3000 && g > 500) { if (!named || !named.includes(`is ${num(g)} m higher`)) throw new Error(`${t.name}: night ${i + 1} rises ${g} m and is not named with that figure`); }
+    else if (named) throw new Error(`${t.name}: night ${i + 1} is flagged and the rows do not show it`);
+  }
 }
+const overRoutes = Object.values(RISES).filter((r) => r.high > 500).length;
 
 /* ---------- six profiles on one height scale ---------- */
 const C_LO = 1500, C_HI = 5000;
@@ -223,7 +242,8 @@ const cmpCols = [...TREKS].sort((a, b) => a.maxAlt - b.maxAlt).map((t) => {
             </li>`;
 }).join('\n            ');
 const NUMW = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
-const overCount = NUMW[TREKS.filter((t) => heightNotes(t).some((n) => /^Night/.test(n))).length];
+const overCount = NUMW[overRoutes];
+if (overRoutes !== TREKS.filter((t) => heightNotes(t).some((n) => /^Night/.test(n))).length) throw new Error('count of routes over the guide disagrees');
 
 const trekItems = TREKS.map((t) => {
   const hn = heightNotes(t);
@@ -293,4 +313,5 @@ html = html.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in fill)) throw new Er
 if (/\u2014/.test(html)) throw new Error('em-dash in page');
 if (/no night (on this route )?is more than/i.test(html)) throw new Error('a blanket sleeping-height sentence is back in the page');
 writeFileSync(join(here, '..', 'index.html'), html);
+console.log('largest rises, recounted from the rows:', TREKS.map((t) => `${t.id} ${RISES[t.id].any} (night ${RISES[t.id].anyNight})` + (RISES[t.id].high !== RISES[t.id].any ? `, above 3,000 m ${RISES[t.id].high} (night ${RISES[t.id].highNight})` : '')).join('; '));
 console.log('index.html', (html.length / 1024).toFixed(1) + ' KB', 'minor', (minor.length / 1024).toFixed(1), 'index', (index.length / 1024).toFixed(1), 'peaks', peaks.length);

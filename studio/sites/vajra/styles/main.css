@@ -143,7 +143,8 @@ h3 { font-size: var(--fs-6); line-height: 1.1; }
 .stage__hud > div { padding: var(--s-2) var(--s-4); }
 .stage__hud > div + div { border-left: 1px solid var(--line); }
 .stage__hud dd { font: 500 var(--fs-2)/1.4 var(--mono); color: var(--paper); font-variant-numeric: tabular-nums; }
-@media (max-width: 1279px) { .stage__hint { top: auto; bottom: calc(var(--s-8) + var(--s-3)); } }
+.stage__hint { top: auto; bottom: calc(var(--s-8) + var(--s-3)); }
+.stage__tag, .viewer__tag { max-width: calc(100% - var(--s-4) * 2); overflow-wrap: anywhere; }
 @media (max-width: 519px) { .stage__hint { display: none; } .stage__hud > div { padding-inline: var(--s-3); } }
 
 .steps__lede { margin-top: var(--s-4); max-width: 34rem; }
@@ -529,3 +530,12 @@ dt > .lblrow { display: inline-flex; margin-bottom: 0; min-height: 0; vertical-a
 .cfg__ctrl .num[data-field="qty"] label::after { content: ', pcs'; }
 .cfg__ctrl .num[data-field="density"] label::after { content: ', kg/m\00b3'; }
 .cfg__ctrl .num__box input { padding-inline: var(--s-1); text-align: center; }
+
+/* Enlarged text (set by fitBar in main.js): the bar keeps the mark and drops words before anything overlaps. */
+.bar-tight .brand__name { display: none; }
+.bar-tighter .sn-burger > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.q-note--cap { color: var(--paper); max-width: 34ch; white-space: normal; }
+/* 320 px phones: one field per row, so a five-character value (406.4) has room. */
+@media (max-width: 359px) { .cfg__ctrl .grid2 { grid-template-columns: minmax(0, 1fr); } }
+
+.bar-tighter .brand { margin-left: var(--s-3); }

@@ -812,3 +812,11 @@ body:not([data-est='ok']) .sheet-result dd { color: var(--on-dark-muted); }
 @media (min-width: 960px) and (max-width: 1120px) { .stat-table--tight td, .stat-table--tight th { white-space: normal; width: auto; } }
 @media (max-width: 400px) { .assume td:last-child, .drawer-reset { padding-right: 32px; } }
 @media (max-width: 360px) { .strip-ok { grid-template-columns: 1fr 1fr; row-gap: var(--s-1); } .est-strip b, .est-strip small { overflow-wrap: anywhere; } }
+
+/* After the third verification: with Assumptions open the page was 366 to 367 px wide on
+   320 and 360 px phones, because the Reset links could not wrap. */
+@media (max-width: 400px) {
+  .assume tr { grid-template-columns: minmax(0, 1fr) minmax(0, 8rem); }
+  .assume tr > * { min-width: 0; }
+  .assume td:last-child .link-btn { white-space: normal; }
+}

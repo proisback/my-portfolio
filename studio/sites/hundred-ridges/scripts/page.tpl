@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hundred Ridges: small-group treks in the Indian Himalaya</title>
-  <meta name="description" content="Six treks in Uttarakhand and Himachal Pradesh, ten trekkers at most. Answer six questions and see which trek suits your fitness, your leave and your month, and which do not.">
+  <meta name="description" content="Six treks in Uttarakhand and Himachal Pradesh, ten trekkers at most. Answer seven questions and see which trek suits your fitness, your leave and your month, and which do not.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#1C2430">
   <meta name="color-scheme" content="light">
@@ -132,7 +132,7 @@
     <section class="match" id="match" data-nav-label="Find your trek" aria-labelledby="match-h">
       <div class="match__intro">
         <h2 id="match-h">Six treks. Some of them are not for you this year.</h2>
-        <p>Answer six questions. The ranking below changes as you answer, with the reason for every position and a plain note on each trek that does not fit. Nothing here is hidden: the rules and the points are at the bottom of the form.</p>
+        <p>Answer seven questions. The ranking below changes as you answer, with the reason for every position and a plain note on each trek that does not fit. Nothing here is hidden: the rules and the points are at the bottom of the form.</p>
       </div>
 
       <div class="match__cols">
@@ -176,6 +176,15 @@
             <p class="hint">Pick the highest one you could do this weekend, not the one you plan to train for.</p>
           </fieldset>
 
+          <fieldset class="q">
+            <legend>Have you finished a trek of three days or more?</legend>
+            <div class="seg seg--two">
+              <label class="seg__cell"><input type="radio" name="trekked" value="0" checked><span>Not yet</span></label>
+              <label class="seg__cell"><input type="radio" name="trekked" value="1"><span>Yes</span></label>
+            </div>
+            <p class="hint">Carrying a pack and sleeping out, anywhere. Our two demanding routes are not offered as a first trek.</p>
+          </fieldset>
+
           <div class="q">
             <div class="pk-slider" id="alt-slider">
               <label for="m-alt">Highest you have slept or walked</label>
@@ -210,8 +219,8 @@
                 <label for="a-sleep">Rise in sleeping height above 3,000 m that we flag, in metres</label>
                 <input id="a-sleep" name="sleepGuide" type="number" min="300" max="1000" step="50" value="500" inputmode="numeric">
               </div>
-              <p class="hint">A trek is ruled out if it is out of season, longer than your leave, two fitness steps beyond you, or full for your group in that month. Being one fitness step short is accepted only on the two easier grades. A trek is also ruled out if it climbs more than the step above, unless its highest camp is at or below 3,500 m and you already have the fitness it asks for: then it is offered as a first step with conditions, one more day is counted for the early night, and its fit stops at 60. The rest are ranked out of 100: altitude 30, fitness 25, leave 20, month 15, cold nights 10. A step of more than 1,500 m stops the fit at 75. The height notes are about <button type="button" class="term" data-pk-tip="Acute mountain sickness: headache, nausea and poor sleep from gaining height faster than the body adjusts.">AMS</button>. Night temperatures are approximate house figures for the high camp, not forecasts. The defaults are our house rules, shown for illustration. They are not medical advice.</p>
-              <p class="assume__actions"><button type="button" class="link" id="a-reset">Put the house rules back</button> <button type="button" class="link" id="m-reset">Start the six answers again</button></p>
+              <p class="hint">A trek is ruled out if it is out of season, longer than your leave, two fitness steps beyond you, or full for your group in that month. Being one fitness step short is accepted only on the two easier grades. The two demanding routes are not offered to anyone who has not finished a trek of three days or more. A trek is also ruled out if it climbs more than the step above, unless its highest camp is at or below 3,500 m and you already have the fitness it asks for: then it is offered as a first step with conditions, one more day is counted for the early night, and its fit stops at 60. The rest are ranked out of 100: altitude 30, fitness 25, leave 20, month 15, cold nights 10. A step of more than 1,500 m stops the fit at 75. The height notes are about <button type="button" class="term" data-pk-tip="Acute mountain sickness: headache, nausea and poor sleep from gaining height faster than the body adjusts.">AMS</button>. Night temperatures are approximate house figures for the high camp, not forecasts. The defaults are our house rules, shown for illustration. They are not medical advice.</p>
+              <p class="assume__actions"><button type="button" class="link" id="a-reset">Put the house rules back</button> <button type="button" class="link" id="m-reset">Start the seven answers again</button></p>
             </div>
           </details>
           <noscript><p class="note">The matcher needs JavaScript to rank the treks. All six are listed here with their facts, day tables and departures.</p></noscript>
@@ -263,7 +272,7 @@
           <div><dt>Ten trekkers</dt><dd>Never eleven. Ten people move at one pace, fit round one kitchen tent, and can all be counted at a glance in cloud.</dd></div>
           <div><dt>Two leaders</dt><dd>One walks at the front and one at the back. Both carry a first-aid kit and a <button type="button" class="term" data-pk-tip="A clip for the fingertip that reads blood oxygen and pulse. Leaders use it each evening above 3,000 m.">pulse oximeter</button>. Either one can turn the group around.</dd></div>
           <div><dt>A turn-back time</dt><dd>Every pass day has a time by which we must be on top. If we are not, we go down. It is set the night before and nobody votes on it.</dd></div>
-          <div><dt>Slow height</dt><dd>Above 3,000 m the usual guide is to sleep no more than 500 m higher than the night before. {{overCount}} of our six routes go over that on one night, because that is where the water and the flat ground are. Each trek page prints its largest rise from its own day table, names the night, and says what the days either side of it are. Both leaders check everyone that evening, and <button type="button" class="term" data-pk-tip="The body adjusting to thinner air. It takes days, not hours, and cannot be trained for at sea level.">acclimatisation</button> decides who goes higher, not the plan.</dd></div>
+          <div><dt>Slow height</dt><dd>Above 3,000 m the usual guide is to sleep no more than 500 m higher than the night before. {{overCount}} of our six routes go over that on at least one night after the first, because that is where the water and the flat ground are. Each trek page prints its largest rise from its own day table, names the night, and says what the days either side of it are. Both leaders check everyone that evening, and <button type="button" class="term" data-pk-tip="The body adjusting to thinner air. It takes days, not hours, and cannot be trained for at sea level.">acclimatisation</button> decides who goes higher, not the plan.</dd></div>
           <div><dt>Not this time</dt><dd>If the matcher or a leader says a trek does not fit you this year, we say which one does and what would change the answer.</dd></div>
         </dl>
 

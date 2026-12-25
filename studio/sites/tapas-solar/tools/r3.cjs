@@ -10,6 +10,8 @@ const ok = (n, p, note = '') => { if (!p) fails += 1; console.log(p ? 'PASS' : '
   const page = await ctx.newPage();
   const errs = []; page.on('console', (m) => { if (m.type() === 'error' && !/GL Driver|ReadPixels/.test(m.text())) errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(e.message));
   await page.goto(BASE, { waitUntil: 'networkidle' });
+  // OLD=1 puts the round-2 rules back, to show this check catches the defect.
+  if (process.env.OLD) await page.addStyleTag({ content: '.segmented input{z-index:auto!important}.segmented label:active span{opacity:.72;box-shadow:none}' });
   const centre = async (sel) => { const r = await page.locator(sel).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
   const click = async (sel) => { const [x, y] = await centre(sel); await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(60); await page.mouse.up(); await page.waitForTimeout(120); };
   const res = [];
@@ -26,6 +28,7 @@ const ok = (n, p, note = '') => { if (!p) fails += 1; console.log(p ? 'PASS' : '
     }
   }
   ok('N1 mouse: field click then segment click, 15 combinations', res.every((r) => r.endsWith(':ok')), res.filter((r) => !r.endsWith(':ok')).join(' ') || 'all took effect');
+  if (process.env.OLD) { await b.close(); return; }
   // N3
   await click('label:has(input[name="building"][value="factory"])');
   const note = await page.textContent('[data-out="remainNote"]');

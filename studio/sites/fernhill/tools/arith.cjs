@@ -151,12 +151,12 @@ function near(text, expected, label) {
   near(await out('flat-taken'), fT, 'essay saver: the flat fee takes');
   ok((await out('fees-verdict')).includes('dearer way'), `essay saver: page says the flat fee is the dearer way (by ${((fT - (clean - reduced)) / 1e5).toFixed(1)} lakh)`);
 
-  console.log('== case 6: the tie band (0.1% of the ending amount)');
+  console.log('== case 6: the tie band (1% of the larger amount taken)');
   // Walk the default retirement plan across its level point, one lakh at a time, and check
   // which side the page names against the independent sums.
   await page.fill('#f-step', '5');
   await page.fill('#f-infl', '6');
-  const TIE_BAND = 0.001;
+  const TIE_BAND = 0.01;
   const fT6 = flatTaken({ fee: 45000, rise: 0.06, years: 30, ret: 0.10 });
   const seen = { flat: 0, pct: 0, level: 0 };
   let wrong = 0; let tieText = true; let tieRed = 0; let waitText = 0;
@@ -166,7 +166,7 @@ function near(text, expected, label) {
     const c = simulate({ monthly: m, years: 30, ret: 0.10, stepUp: 0.05 });
     const r = simulate({ monthly: m, years: 30, ret: 0.09, stepUp: 0.05 });
     const d = c - r - fT6;
-    const want = Math.abs(d) <= c * TIE_BAND ? 'level' : d > 0 ? 'flat' : 'pct';
+    const want = Math.abs(d) <= Math.max(c - r, fT6) * TIE_BAND ? 'level' : d > 0 ? 'flat' : 'pct';
     const got = await page.evaluate(() => { const v = document.querySelector('.fees [data-out="fees-verdict"]'); return { side: v.dataset.side, text: v.textContent, red: document.querySelectorAll('[data-out="pct-taken"].is-dearer, [data-out="flat-taken"].is-dearer').length }; });
     seen[got.side] += 1;
     if (got.side !== want) { wrong += 1; console.log(`    ${lakh} lakh: page says ${got.side}, independent sums say ${want}`); }

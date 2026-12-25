@@ -280,7 +280,7 @@ h2 { font-size: var(--t-2xl); }
 .match__intro p { max-width: var(--measure); color: var(--ink-soft); }
 .match__cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-7); align-items: start; padding-top: var(--s-6); }
 .matcher { display: grid; gap: var(--s-6); }
-@media (min-width: 1000px) and (min-height: 880px) { .matcher { position: sticky; top: var(--s-5); } }
+/* The form is not pinned: with seven questions it is taller than most laptop screens, and pinning hid the last question's answers. */
 .q legend, .field > label, .q__row label { display: block; font-weight: 650; font-size: var(--t-base); margin-bottom: var(--s-2); }
 .q--pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); }
 .q .hint, .field .hint { margin-top: var(--s-2); }
@@ -678,3 +678,37 @@ fieldset.q, .q, .matcher, .how dl > div, .how dd, .how dt { min-width: 0; }
 @media (min-width: 768px) {
   :root[data-mast-below] .mast { top: 0; height: auto; padding: var(--s-4) var(--gutter); z-index: 5; }
 }
+.q--pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.stepper { grid-template-columns: var(--tap) minmax(2.5rem, 4rem) var(--tap); max-width: 100%; }
+.pk-slider { min-width: 0; }
+.pk-slider > output, .pk-slider .pk-input { max-width: 100%; min-width: 0; }
+.assume__row { grid-template-columns: minmax(0, 1fr) minmax(4rem, 6rem); }
+.hero__legend { min-width: 0; }
+.hero__legend div { grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr); }
+.hero__legend dt, .hero__legend dd { min-width: 0; overflow-wrap: anywhere; }
+.trek__facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.2rem), 1fr)); }
+.verdict__top, .verdict__score { flex-wrap: wrap; }
+.verdict__top > *, .verdict__score > * { min-width: 0; }
+.verdict__score small { white-space: normal; }
+.trek__name { overflow-wrap: anywhere; }
+.hero__legend div { display: flex; flex-wrap: wrap; }
+.hero__legend dt { flex: 0 0 5.5rem; }
+.hero__legend dd { flex: 1 1 11ch; overflow-wrap: break-word; }
+/* the score and its sentence sit side by side only while the sentence keeps a readable width */
+.verdict__top { display: flex; flex-wrap: wrap; }
+.verdict__top > div { flex: 1 1 11rem; min-width: 0; }
+.verdict__score { white-space: normal; }
+.trek__facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6.2rem, 30%)), 1fr)); }
+
+/* round 4 */
+.seg--two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 16rem; }
+#alt-slider { grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
+#alt-slider > output, #alt-slider .pk-input { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+#alt-slider .pk-slider-scale { flex-wrap: wrap; }
+.trek__body, .trek__verdict, .nolist, .nolist li { min-width: 0; overflow-wrap: anywhere; }
+.matcher .hint, .assume__body { min-width: 0; overflow-wrap: anywhere; }
+/* the log rows wrap by themselves: term beside its text while there is room, above it when there is not */
+.how dl.logbook > div { display: flex; flex-wrap: wrap; }
+.how dl.logbook dt { flex: 0 1 12rem; min-width: 0; }
+.how dl.logbook dd { flex: 1 1 16rem; min-width: 0; overflow-wrap: break-word; }
+.newhigh, .newhigh h4, .newhigh li, .newhigh__note { min-width: 0; overflow-wrap: anywhere; }

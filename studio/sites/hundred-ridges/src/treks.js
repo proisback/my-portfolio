@@ -139,14 +139,28 @@ export function sleepGains(trek) {
   return trek.days.map((d, i) => (i > 0 && d.camp > 3000 ? Math.max(0, d.camp - trek.days[i - 1].camp) : 0));
 }
 export function sleepGain(trek) { return Math.max(...sleepGains(trek)); }
-// One line every trek carries: its largest rise in sleeping height, read from the rows.
+// The largest rise between two consecutive trek nights, at any height: { rise, night, camp }.
+export function nightRise(trek) {
+  let best = { rise: 0, night: 0, camp: 0 };
+  trek.days.forEach((d, i) => { if (i > 0 && d.camp - trek.days[i - 1].camp > best.rise) best = { rise: d.camp - trek.days[i - 1].camp, night: i + 1, camp: d.camp }; });
+  return best;
+}
+// The largest rise to a camp above 3,000 m, after the first night: { rise, night }.
+export function highRise(trek) {
+  const gains = sleepGains(trek), rise = Math.max(...gains);
+  return { rise, night: rise > 0 ? gains.indexOf(rise) + 1 : 0 };
+}
+// One paragraph every trek carries, read from the rows: the first night against the meeting town,
+// the largest rise between any two nights, and the largest rise to a camp above 3,000 m.
 export function sleepSummary(trek, guide = 500) {
-  const gains = sleepGains(trek);
-  const max = Math.max(...gains), night = gains.indexOf(max) + 1;
-  if (max <= 0) return `No night above 3,000 m is higher than the night before it.`;
-  return max > guide
-    ? `Largest rise in sleeping height: ${fmtM(max)}, on night ${night}. That is more than the ${fmtM(guide)} a night we aim for above 3,000 m.`
-    : `Largest rise in sleeping height above 3,000 m: ${fmtM(max)}, on night ${night}. That is within the ${fmtM(guide)} a night we aim for.`;
+  const all = nightRise(trek), high = highRise(trek), first = trek.days[0];
+  const out = [];
+  if (first.camp > trek.meetAlt) out.push(`The first night, at ${fmtM(first.camp)}, is ${fmtM(first.camp - trek.meetAlt)} above ${trek.meet}, where the group meets.`);
+  if (all.rise > 0) out.push(`Largest rise between two nights: ${fmtM(all.rise)}, on night ${all.night}${all.camp <= 3000 ? `, to a camp at ${fmtM(all.camp)}, below 3,000 m` : ''}.`);
+  if (high.rise > 0 && (high.rise !== all.rise || high.night !== all.night)) out.push(`Largest rise to a camp above 3,000 m: ${fmtM(high.rise)}, on night ${high.night}.`);
+  if (high.rise <= 0) out.push('No night above 3,000 m is higher than the night before it.');
+  else out.push(high.rise > guide ? `That is more than the ${fmtM(guide)} a night we aim for above 3,000 m.` : `Above 3,000 m that is within the ${fmtM(guide)} a night we aim for.`);
+  return out.join(' ');
 }
 // What a trek's own day table says about height. Every clause is read from the rows:
 // nothing here is a promise, and nothing is said that the table does not show.
