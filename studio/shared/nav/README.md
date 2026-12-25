@@ -41,6 +41,7 @@ Import `shared/motion.css` first. The kit takes `--dur-in`, `--dur-out`, `--ease
 - Each item is `li > a[href="#section-id"]` holding one inline `<svg>` (24 by 24 viewBox, stroked shapes, no colour attributes: the kit colours it) and one `<span>` label. An item's id in the API is its hash without `#`, or `data-nav-item="id"` if you set one.
 - Short labels read best, but the bar copes with long ones by itself: when a label would be cut it first drops every label to a 10 px floor and sizes each item to its own label, and if five or more items still do not fit it shows icons with the label of the current item only (the other labels stay in each link's accessible name). An ellipsis is the last resort.
 - At 320 px wide in the default theme, five items keep every label visible up to about 8 letters each on their own, 7 with the action button, and 4 to 5 with the action button and Search; beyond that you get icons plus the current label.
+- The wide bar measures itself the same way, so there is no width at which five items, Search and the action button collide. When the items run out of room it steps down, stopping as soon as they fit: gaps and padding tighten and the search field narrows; then the menu and action buttons lose their captions; then items show icons, with a label on the current one only; last, icons alone. A hidden label stays the link's accessible name and appears under its icon on hover and keyboard focus. In the demo (menu button, five items, Search, action button) labels of 4 to 8 letters all stay visible from 768 px up in the default theme, and nothing tightens from about 1,024 px.
 - Give the page wrapper its own `background`, so it reads as a sheet when the drawer pushes it aside.
 
 ### 3. Init
@@ -152,6 +153,8 @@ Set them on `:root`, `body` or the nav. They inherit, and the kit's defaults hav
 | `--nav-ink` | `#16181d` | Text and icons (inactive items use 66 % of it) |
 | `--nav-accent` | same as ink | Current item, action button, badges, focus ring, tab indicator |
 | `--nav-accent-ink` | same as bg | Text on the accent (action button, badge) |
+| `--nav-action-bg` | same as accent | Fill of the action button alone, when it should differ from the accent |
+| `--nav-action-ink` | same as accent ink | Icon and caption on the action button |
 | `--nav-border` | ink at 16 % | Hairlines |
 | `--nav-radius` | `999px` | Shape of the bar and buttons. Menus and panels use `min(radius, 16px)`. `0px` gives hard edges everywhere. |
 | `--nav-blur` | `16px` | Backdrop blur of the bar |
@@ -183,7 +186,8 @@ Layout the kit handles for you: on phones it pads the bottom of `body` so the ba
 
 ## Known limits
 
-- Size: 6.6 KB gzipped JS after minification and 4.1 KB CSS, a little over the 6 KB and 3 KB targets.
+- Size: 6.7 KB gzipped JS after minification and 4.2 KB CSS, a little over the 6 KB and 3 KB targets.
+- The compact title on wide screens is left out whenever fewer than 72 px remain for it beside the items.
 - At 320 px with five items, Search and the action button, an item is 34 to 38 px wide (50 px tall), under the 44 px guideline. Drop Search or the action button on sites where that matters.
 - In the compact state on a phone the bar is scaled to 92 %, so with six slots a target is about 43 by 46 px until the visitor scrolls up.
 - The action menu is a grow-and-fade from the button's corner, not a frame-by-frame morph of the button's outline: the studio motion rules allow transform and opacity only.

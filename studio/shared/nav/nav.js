@@ -478,15 +478,19 @@ export function initNav(root, o = {}) {
   S.on(d, 'pointerdown', e => { M && !pop.contains(e.target) && !M.anchor.contains(e.target) && !M.opener.contains(e.target) && closeMenu(0); }, true);
 
   // Keep clear of fixed things at the bottom-left (the demo tag) and of the on-screen keyboard.
-  // Narrow phones: step data-fit up only while a label is still cut (the stages are in nav.css).
+  // Fit: step data-fit up only while something does not fit (the stages for each layout are in nav.css).
+  // Phones ask whether a label is cut; the wide bar asks whether its items have run out of room on the left.
+  const aw = () => root.style.setProperty('--sn-aw', act && !PHONE.matches ? act.offsetWidth + 12 + 'px' : '0px');
   const fit = () => {
     const labs = [...bar.querySelectorAll('li > :is(a, .sn-tool) > span')];
     if (labs.length && !labs.some(s => s.clientWidth)) return; // labels not laid out right now: keep the last answer
-    const cut = () => labs.some(s => s.scrollWidth > s.clientWidth);
+    const wide = !PHONE.matches, max = wide ? 4 : labs.length > 4 ? 2 : 1;
+    const cut = () => wide
+      ? (aw(), bar.firstElementChild.getBoundingClientRect().left < bar.getBoundingClientRect().left + parseFloat(getComputedStyle(bar).paddingLeft) - 0.5)
+      : labs.some(s => s.scrollWidth > s.clientWidth);
+    let n = 0;
     delete root.dataset.fit;
-    if (!PHONE.matches || !cut()) return;
-    root.dataset.fit = 1;
-    if (labs.length > 4 && cut()) root.dataset.fit = 2;
+    while (n < max && cut()) root.dataset.fit = ++n;
   };
   let gone = 0;
   const measure = () => {
@@ -498,10 +502,11 @@ export function initNav(root, o = {}) {
       if (r.height && r.bottom > innerHeight - 80) lift = Math.max(lift, innerHeight - r.top);
     });
     de.style.setProperty('--sn-lift', lift + 'px');
-    root.style.setProperty('--sn-aw', act && !PHONE.matches ? act.offsetWidth + 12 + 'px' : '0px');
+    aw();
     if (tEl) {
       const first = bar.querySelector('li')?.getBoundingClientRect().left || 0, left = tEl.getBoundingClientRect().left;
-      tEl.style.maxWidth = PHONE.matches ? '' : Math.max(0, first - left - 24) + 'px';
+      const w = first - left - 24;
+      tEl.style.maxWidth = PHONE.matches ? '' : (w < 72 ? 0 : w) + 'px'; // no room for a readable title: show none
     }
     tick();
   };
@@ -514,6 +519,9 @@ export function initNav(root, o = {}) {
   mo.observe(d.body, { childList: true });
   measure();
   d.fonts?.ready.then(measure);
+  // Items change size when a font arrives or a theme changes: fit again, outside the observer's own pass.
+  const ro = new ResizeObserver(() => requestAnimationFrame(measure));
+  [...bar.children].forEach(c => ro.observe(c));
 
   // State memory for the page scroll position.
   const mem = o.remember === false ? null : remember('scroll', () => scrollY, y => requestAnimationFrame(() => scrollTo(0, y)));
@@ -527,7 +535,7 @@ export function initNav(root, o = {}) {
     destroy() {
       gone = 1;
       closeMenu(0); shut(0);
-      S.end(); io.disconnect(); mo.disconnect(); mem?.stop();
+      S.end(); io.disconnect(); mo.disconnect(); ro.disconnect(); mem?.stop();
       cancelAnimationFrame(raf);
       made.forEach(e => e.remove());
       items.forEach(x => { x.a.removeAttribute('aria-current'); clearBadge(x.id); });

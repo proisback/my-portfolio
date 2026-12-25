@@ -444,14 +444,17 @@ $('#clearBtn').addEventListener('click', (e) => clearList(e.currentTarget));
 /* ------------------------------------------------------------------ */
 /* Layers: the back button closes the top one first                     */
 /* ------------------------------------------------------------------ */
-let skipPop = false, keepFocus = null;
+let skipPop = false, keepFocus = null, keepAt = null;
 function pushLayer() { try { history.pushState({ vjLayer: 1 }, ''); } catch { /* history unavailable */ } }
-function dropLayer() { try { if (history.state?.vjLayer) { skipPop = true; keepFocus = document.activeElement; history.back(); } } catch { /* nothing to drop */ } }
-// Stepping back onto an address with a #section makes the browser drop keyboard focus. Hand it back.
+function dropLayer() { try { if (history.state?.vjLayer) { skipPop = true; keepFocus = document.activeElement; keepAt = [scrollX, scrollY]; history.back(); } } catch { /* nothing to drop */ } }
+// Stepping back over a layer's entry makes the browser put the page where it was when the layer opened,
+// and on an address with a #section it also drops keyboard focus. Closing a layer must do neither.
 function refocus() {
-  const k = keepFocus; keepFocus = null;
-  if (!k || k === document.body || !k.isConnected) return;
-  const put = () => { if (document.activeElement === document.body && k.isConnected) k.focus({ preventScroll: true }); };
+  const k = keepFocus, at = keepAt; keepFocus = keepAt = null;
+  const put = () => {
+    if (at && (Math.abs(scrollY - at[1]) > 1 || Math.abs(scrollX - at[0]) > 1)) scrollTo({ left: at[0], top: at[1], behavior: 'instant' });
+    if (k && k !== document.body && k.isConnected && document.activeElement === document.body) k.focus({ preventScroll: true });
+  };
   put(); requestAnimationFrame(put); setTimeout(put, 80);
 }
 function closeLayers() {

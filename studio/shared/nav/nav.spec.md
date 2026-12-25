@@ -1,6 +1,6 @@
 # Nav kit: test results
 
-Run on 25 December 2026 against `http://127.0.0.1:5180/shared/nav/demo.html` with Playwright (Chromium, headless). **119 of 119 scripted checks pass** (one full run of `nav.check.cjs`, which sits beside this file: `node shared/nav/nav.check.cjs` from `studio/`, or with `phone`, `desktop`, `other` or `fixes` to run one group).
+Run on 25 December 2026 against `http://127.0.0.1:5180/shared/nav/demo.html` with Playwright (Chromium, headless). **177 of 177 scripted checks pass** (one full run of `nav.check.cjs`, which sits beside this file: `node shared/nav/nav.check.cjs` from `studio/`, or with `phone`, `desktop`, `other`, `fixes` or `wide` to run one group).
 
 ## How it was tested
 
@@ -13,7 +13,7 @@ Run on 25 December 2026 against `http://127.0.0.1:5180/shared/nav/demo.html` wit
 - The dev server's hot-reload client is stubbed in the test browser only, because other people were saving files on the shared server during the run and each save reloaded the page mid-test.
 - Each group of checks runs in a fresh browser context, so `sessionStorage` from one group cannot help another.
 
-Screenshots of every state in all three demo themes: `deliverables/screens/nav-kit/` (63 files).
+Screenshots of every state in all three demo themes: `deliverables/screens/nav-kit/` (81 files).
 
 ## Results by feature
 
@@ -221,6 +221,25 @@ Also pass: 390 px with the demo's own labels is left exactly as before, and 320 
 | JavaScript off | JavaScript off: no dead buttons (action, search, drawer are not rendered) | pass |  |
 | JavaScript off | JavaScript off: tab panels are all readable, tab row hidden | pass |  |
 | All runs | No console errors or page errors in any run | pass |  |
+### Wide bar between 768 px and the width where everything fits
+
+The demo bar (menu button, compact title, five items, search field, action button) at 768, 820, 900, 1024, 1100 and 1179 px, plus 1440 px as a control, in all three themes, with the same three label sets as above written in without a resize event (the bar has to notice by itself). 57 rows, all pass. Each row asserts: `document.documentElement.scrollWidth <= clientWidth`; every item's left and right edge inside the viewport; no item under the menu button, the title, the search field or the action button, and none over its neighbour; the action button wholly on screen; no visible label cut; all five full labels in the accessible names; and, where labels are hidden, that pointing at an icon shows its whole label on screen.
+
+"Before" is how far the first item sat under the menu button with the fitting switched off (the reported bug). "Step" is where the bar stopped: 0 untouched, 1 tighter gaps and narrower search, 2 button captions dropped, 3 icons with the current label.
+
+| Theme | Labels | 768 | 820 | 900 | 1024 | 1100 | 1179 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Neutral | Demos, Included, Plan, Planner, Contact | before 189 px, step 2 | 137 px, step 2 | 60 px, step 1 | fits, step 0 | step 0 | step 0 |
+| Neutral | Collections, Workshops, Journal, Stockists, Enquiries | 274 px, step 3 | 222 px, step 3 | 145 px, step 2 | 43 px, step 1 | step 0 | step 0 |
+| Technical | Demos, Included, Plan, Planner, Contact | 241 px, step 3 | 189 px, step 2 | 112 px, step 2 | 9 px, step 1 | step 0 | step 0 |
+| Technical | Collections, Workshops, Journal, Stockists, Enquiries | 362 px, step 3 | 310 px, step 3 | 233 px, step 2 | 130 px, step 2 | 67 px, step 1 | 2 px, step 1 |
+| Soft | Demos, Included, Plan, Planner, Contact | 156 px, step 2 | 104 px, step 2 | 27 px, step 1 | step 0 | step 0 | step 0 |
+| Soft | Collections, Workshops, Journal, Stockists, Enquiries | 234 px, step 3 | 182 px, step 2 | 105 px, step 2 | 2 px, step 1 | step 0 | step 0 |
+
+The demo's own short labels pass at every width too (step 0 from 1,024 px in all themes; 1,440 px is untouched). Step 4 (icons only) was never needed in these runs, so it is covered by the stylesheet but not by a check.
+
+Also pass: `--nav-action-bg` and `--nav-action-ink` recolour the action button only, and leaving them unset changes nothing.
+
 ## What these results do not cover
 
 - **Chromium only.** Nothing here ran in Safari or Firefox, and nothing ran on a physical phone. The backdrop blur, the safe-area insets and the on-screen keyboard offset (`visualViewport`) are written to the standard but were not seen on a real iPhone or Android device.
@@ -235,12 +254,13 @@ Also pass: 390 px with the demo's own labels is left exactly as before, and 320 
 - **Scrolling to a section while the page was still pushed aside by the drawer** landed short, because the target was measured on the scaled page. Drawer links now wait for the page to slide back.
 
 - **The kit asked for a haptic tick before the visitor had touched the page** (found by the first site to use it). Chrome refuses that and writes an error to the console. The first round of checks missed it twice over: `vibrate` was replaced by a recorder, and Playwright's `page.evaluate` grants user activation. The tick now waits for `navigator.userActivation.hasBeenActive` (or, where that is missing, a trusted `pointerup` or `keydown`).
+- **The wide bar's items slid under the menu button between 768 and about 1,180 px** (found by two sites; up to 362 px of overlap in the demo). The wide bar now measures itself and steps down as described in the README. It also re-fits when its items change size, so a late font or a theme switch cannot bring the overlap back.
 - **Five labels were cut at 320 to 375 px** (same source). The bar now measures its labels and steps down as described in the README.
 
 ## Honest status
 
 - All sixteen features pass their checks in Chromium on both screen sizes.
 - **Partial against the brief:** the action menu grows from the button's corner with a scale from 0.95 and a fade (the button stays as the menu's close corner). It is not a frame-by-frame morph of the button's outline into the menu's, because the studio motion rules permit transform and opacity only.
-- **Over budget:** 6.6 KB gzipped JS after minification (target 6) and 4.1 KB gzipped CSS (target 3). Unminified source gzips to 9.6 KB and 5.4 KB.
+- **Over budget:** 6.7 KB gzipped JS after minification (target 6) and 4.2 KB gzipped CSS (target 3). Unminified source gzips to 9.9 KB and 5.8 KB.
 - **Narrow phones:** at 320 px with Search and the action button an item is 34 to 38 px wide, under the 44 px guideline. The label fitting was checked with three label sets in two themes, not with every font a site might load.
 - **Target size in the compact state:** on a phone the compact bar is scaled to 92 %, so with six slots a target is about 43 by 46 px until the visitor scrolls up.

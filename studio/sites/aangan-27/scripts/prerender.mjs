@@ -4,8 +4,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { FLOORS, getHome, emi, short, rupees, num, openCount, heightAboveRoad, minDownPct } from '../src/inventory.js';
-import { planSVG, plateSVG, homeRowsHTML, elevationSVG, planRoomsHTML, lightNote, planCheck } from '../src/draw.js';
+import { FLOORS, getHome, emi, short, rupees, num, openCount, heightAboveRoad, minDownPct, CAST_TO } from '../src/inventory.js';
+import { planSVG, plateSVG, homeRowsHTML, elevationSVG, planRoomsHTML, lightNote, planCheck, sectionSVG, sectionFacts } from '../src/draw.js';
 
 const file = resolve(dirname(fileURLToPath(import.meta.url)), '../index.html');
 const FLOOR = 17;
@@ -27,6 +27,9 @@ const slots = {
   elevation: elevationSVG(FLOOR),
   plate: plateSVG(FLOOR, 'all', null),
   rows: '\n' + homeRowsHTML(FLOOR, 'all') + '\n',
+  section: sectionSVG(),
+  'section-cap': sectionFacts().caption,
+  'cast-line': `Slab cast up to floor ${CAST_TO} of ${FLOORS}`,
   plan: planSVG('C'),
   'plan-rooms': planRoomsHTML('C'),
   light: lightNote('C'),

@@ -25,9 +25,9 @@ const sizes = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, hei
     await shot('01-top');
     await scrollTo('#plot', m ? -300 : 150);
     await shot('02-signature-sunset');
-    await scrollTo('#floors', m ? -372 - 844 * 0.42 : -900 * 0.78, 2600);
+    await scrollTo('#floors', m ? -321 - 844 * 0.42 : -900 * 0.78, 2600);
     await shot('03-signature-dusk');
-    await scrollTo('#floors', m ? -372 : 0, 2600);
+    await scrollTo('#floors', m ? -321 : 0, 2600);
     await shot('04-explorer');
     await page.focus('#scrub');
     for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowUp');

@@ -1,5 +1,5 @@
 // Playwright checks for the studio nav kit. Needs the shared dev server on port 5180.
-// Run: node nav.check.cjs [phone|desktop|other|fixes]   (no argument runs everything)
+// Run: node nav.check.cjs [phone|desktop|other|fixes|wide]   (no argument runs everything)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const URL = 'http://127.0.0.1:5180/shared/nav/demo.html';
@@ -667,6 +667,86 @@ async function fixSuite(browser) {
   await a.ctx.close();
 }
 
+// The wide bar between 768 px and the width where everything fits (found by two sites using the kit).
+async function wideSuite(browser) {
+  const G = 'wide fit';
+  const a = await open(browser, 'desktop');
+  const SETS = {
+    short: ['Start', 'Swipe', 'Menus', 'State', 'Form'],
+    medium: ['Demos', 'Included', 'Plan', 'Planner', 'Contact'],
+    long: ['Collections', 'Workshops', 'Journal', 'Stockists', 'Enquiries'],
+  };
+  const read = () => {
+    const root = document.querySelector('[data-studio-nav]'), de = document.documentElement;
+    const R = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; };
+    const vis = e => { const s = getComputedStyle(e); return s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0.5; };
+    const its = [...root.querySelectorAll(':scope > ul > li > a')].map(e => {
+      const s = e.querySelector('span'), cs = getComputedStyle(s);
+      return { ...R(e), text: s.textContent, inflow: cs.position !== 'absolute', cut: s.scrollWidth > s.clientWidth, cur: e.hasAttribute('aria-current') };
+    });
+    const q = sel => { const e = root.querySelector(sel); return e && vis(e) ? R(e) : null; };
+    const t = root.querySelector('.sn-title');
+    return { fit: root.dataset.fit || '0', vw: de.clientWidth, sw: de.scrollWidth, its, burger: q('.sn-burger'), action: q('.sn-action'), search: q('.sn-search'),
+      title: t && vis(t) && t.getBoundingClientRect().width > 1 ? R(t) : null };
+  };
+  // what the bar did before it measured itself: same page with the fitting attribute taken off
+  const before = () => {
+    const root = document.querySelector('[data-studio-nav]'), keep = root.dataset.fit;
+    delete root.dataset.fit;
+    const act = root.querySelector('.sn-action'), aw = root.style.getPropertyValue('--sn-aw');
+    root.style.setProperty('--sn-aw', act.offsetWidth + 12 + 'px');
+    const first = root.querySelector(':scope > ul > li').getBoundingClientRect().left, burger = root.querySelector('.sn-burger').getBoundingClientRect().right;
+    if (keep) root.dataset.fit = keep;
+    root.style.setProperty('--sn-aw', aw);
+    return Math.round(burger - first);
+  };
+  for (const theme of ['neutral', 'technical', 'soft']) {
+    await a.theme(theme);
+    for (const w of [768, 820, 900, 1024, 1100, 1179, 1440]) {
+      await a.page.setViewportSize({ width: w, height: 800 }); await sleep(150);
+      for (const [key, labels] of Object.entries(SETS)) {
+        if (w === 1440 && key !== 'short') continue;
+        await a.ev(ls => { document.querySelectorAll('[data-studio-nav] > ul a > span').forEach((s, i) => { s.textContent = ls[i]; }); }, labels);
+        await a.to('#menus', 100); await sleep(350); // no resize event sent: the bar has to notice the new labels and theme itself
+        const v = await a.ev(read), over = await a.ev(before);
+        let names = 0;
+        for (const l of labels) names += await a.page.locator('[data-studio-nav] > ul').getByRole('link', { name: l, exact: true }).count();
+        const leftLimit = Math.max(v.burger ? v.burger.r : 0, v.title ? v.title.r : 0);
+        const rightLimit = Math.min(v.vw, v.search ? v.search.l : v.vw, v.action ? v.action.l : v.vw);
+        const noScroll = v.sw <= v.vw;
+        const inView = v.its.every(i => i.l >= 0 && i.r <= v.vw);
+        const clear = v.its.every(i => i.l >= leftLimit - 0.5 && i.r <= rightLimit + 0.5) && v.its.every((i, n) => !n || i.l >= v.its[n - 1].r - 0.5);
+        const act = v.action && v.action.l >= 0 && v.action.r <= v.vw && v.action.t >= 0 && (!v.search || v.search.r <= v.action.l + 0.5);
+        const uncut = v.its.filter(i => i.inflow).every(i => !i.cut);
+        let tip = true, tipNote = '';
+        if (+v.fit >= 3) { // a hidden label has to appear, whole and on screen, when its icon is pointed at
+          const hidden = v.its.findIndex(i => !i.inflow);
+          await a.page.locator('[data-studio-nav] > ul > li > a').nth(hidden).hover(); await sleep(350);
+          const tt = await a.ev(n => { const s = document.querySelectorAll('[data-studio-nav] > ul > li > a > span')[n], r = s.getBoundingClientRect(); return { o: +getComputedStyle(s).opacity, l: r.left, r: r.right, cut: s.scrollWidth > s.clientWidth, vw: document.documentElement.clientWidth }; }, hidden);
+          tip = tt.o > 0.9 && tt.l >= 0 && tt.r <= tt.vw && !tt.cut; tipNote = ` tooltip "${v.its[hidden].text}" opacity=${tt.o} x=${Math.round(tt.l)}-${Math.round(tt.r)}`;
+          await a.page.mouse.move(w / 2, 500); await sleep(200);
+        }
+        rec(G, `${theme} ${w}px, ${key} labels`, noScroll && inView && clear && act && uncut && names === 5 && tip && (w < 1440 || v.fit === '0'),
+          `step=${v.fit} unfitted overlap was ${over > 0 ? over + 'px' : 'none'} | scrollWidth=${v.sw}/${v.vw} items x=${Math.round(v.its[0].l)}-${Math.round(v.its[4].r)} left limit=${Math.round(leftLimit)} right limit=${Math.round(rightLimit)} action x=${v.action ? Math.round(v.action.l) + '-' + Math.round(v.action.r) : 'missing'} labels in flow=${v.its.filter(i => i.inflow).length} names=${names}/5${tipNote}`);
+        if ([768, 1024, 1179].includes(w) && key !== 'short') await a.page.screenshot({ path: SHOTS + `wide-${theme}-${w}-${key}.png`, clip: { x: 0, y: 0, width: w, height: 110 } });
+      }
+    }
+  }
+  // the action button's own colour tokens
+  await a.theme('neutral');
+  const col = await a.ev(() => {
+    const b = document.querySelector('.sn-action'), bg = () => getComputedStyle(b, '::before').backgroundColor, ink = () => getComputedStyle(b).color;
+    const was = [bg(), ink()];
+    document.documentElement.style.setProperty('--nav-action-bg', 'rgb(200, 30, 30)'); document.documentElement.style.setProperty('--nav-action-ink', 'rgb(1, 2, 3)');
+    const now = [bg(), ink()], link = getComputedStyle(document.querySelector('[data-studio-nav] > ul [aria-current]')).color;
+    document.documentElement.style.removeProperty('--nav-action-bg'); document.documentElement.style.removeProperty('--nav-action-ink');
+    return { was, now, back: [bg(), ink()], link };
+  });
+  rec(G, 'Action colour: --nav-action-bg and --nav-action-ink recolour the button only, and unset they change nothing',
+    col.now[0] === 'rgb(200, 30, 30)' && col.now[1] === 'rgb(1, 2, 3)' && col.back.join() === col.was.join() && col.link !== 'rgb(200, 30, 30)', JSON.stringify(col));
+  await a.ctx.close();
+}
+
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch();
@@ -676,6 +756,7 @@ async function fixSuite(browser) {
     if (!only || only === 'desktop') await desktopSuite(browser);
     if (!only || only === 'other') await otherSuites(browser);
     if (!only || only === 'fixes') await fixSuite(browser);
+    if (!only || only === 'wide') await wideSuite(browser);
   } catch (e) { console.log('SUITE ERROR', e.stack); rec('runner', 'suite crashed', false, e.message.split('\n')[0]); }
   await browser.close();
   rec('console', 'no console errors or page errors in any run', errors.length === 0, errors.slice(0, 5).join(' || '));

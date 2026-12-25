@@ -56,8 +56,12 @@ export function priceOf(floor, letter) {
   return Math.round((HOMES[letter].carpet * ratePerSqft(floor, letter)) / 1000) * 1000;
 }
 
+export const CAST_TO = 14;           // the structure's top slab stands at this floor
+
+// null for a floor or letter that does not exist, so a damaged saved draft cannot stop the page
 export function getHome(floor, letter) {
   const h = HOMES[letter];
+  if (!h || !Number.isInteger(floor) || floor < 1 || floor > FLOORS) return null;
   return {
     ...h,
     floor,

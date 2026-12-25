@@ -2,7 +2,7 @@
 // The tower (Three.js) is loaded later from ./tower.js, never on the critical path.
 import {
   FLOORS, getHome, floorHomes, openCount, nearestOpenFloors, heightAboveRoad, matches,
-  emi, short, rupees, num, STATUS_LABEL, minDownPct,
+  emi, short, rupees, num, STATUS_LABEL, minDownPct, CAST_TO,
 } from './inventory.js';
 import { planSVG, planRoomsHTML, lightNote, plateSVG, homeRowsHTML, EL } from './draw.js';
 import { initNav, initSwipeBack, haptic } from '../../../shared/nav/nav.js';
@@ -262,8 +262,6 @@ const sheet = $('sheet');
 const sheetInner = $('sheet-inner');
 let sheetHome = getHome(17, 'C');
 let sheetSession = null;   // the kit's promise for the open sheet; it carries close()
-let poppedShut = false;
-const CAST_TO = 14;        // the slab stands at this floor (see "Where construction stands")
 const notCast = (f) => (f > CAST_TO ? ` Floor ${f} is not cast yet: the slab stands at floor ${CAST_TO}, so a visit shows you the sample home and the site.` : '');
 
 function fillSheet(h) {
@@ -299,12 +297,8 @@ function openSheet(code, from) {
   // phones: half height first, so the tower above stays in view with this home lit
   sheetSession = openKitSheet(sheet, { detents: [0.56, 0.92], returnFocus: back });
   sheetInner.scrollTop = 0;
-  try { history.pushState({ ...(history.state || {}), sheet: h.code }, ''); } catch { /* back still works without it */ }
   sheetSession.then(() => {
     sheetSession = null;
-    // closed by the button, Escape, a drag or the scrim: take our history entry back out
-    if (!poppedShut && history.state && history.state.sheet) history.back();
-    poppedShut = false;
     (homesList.querySelector(`[data-home="${sheetHome.code}"]`) || back)?.focus({ preventScroll: true });
   });
 }
@@ -312,8 +306,7 @@ function openSheet(code, from) {
 function closeSheet() {
   return sheetSession ? (sheetSession.close(null), sheetSession) : Promise.resolve();
 }
-// the back button closes the sheet first
-addEventListener('popstate', () => { if (sheetSession) { poppedShut = true; sheetSession.close(null); } });
+// the back button closes the sheet first: the parts kit does this itself
 // tablets get the kit's side panel from the right: a swipe to the right sends it back
 if (matchMedia('(min-width: 720px) and (max-width: 899px)').matches) initSwipeBack(sheet, { onBack: closeSheet });
 
@@ -377,7 +370,7 @@ function calcEmi() {
   $('emi-interest').textContent = short(r.interest);
 }
 if (saved.emi) {
-  if (saved.emi.down >= minDownPct(sheetHome.price) && saved.emi.down <= 80) emiDown.value = saved.emi.down;
+  if (Number(saved.emi.down) >= minDownPct(sheetHome.price) && saved.emi.down <= 80) emiDown.value = saved.emi.down;
   if (typeof saved.emi.rate === 'string') emiRate.value = saved.emi.rate.slice(0, 6);
   if (typeof saved.emi.years === 'string') emiYears.value = saved.emi.years.slice(0, 4);
 }
@@ -396,7 +389,7 @@ let step = 0;
 let sending = false;
 let formTouched = 0; // when the visitor first touched the form: a request sent sooner than a person could type is held back
 
-function visitHome() { return getHome(Number(vFloor.value), vHome.value); }
+function visitHome() { return getHome(Number(vFloor.value), vHome.value) || getHome(17, 'C'); }
 
 function describeHome() {
   const h = visitHome();
@@ -570,16 +563,22 @@ function fillVisit(v) {
   describeHome();
   zoneNote();
 }
+try {
 // a reload, a killed tab or a dead battery does not lose a half-filled request
 if (saved.visit && typeof saved.visit === 'object') {
   fillVisit({ floor: '', letter: '', day: '', slot: '', name: '', mobile: '', ...saved.visit });
-  goStep(Number.isInteger(saved.visit.step) ? saved.visit.step : 0);
+  // go back to the step they were on only if every step before it is still valid
+  let st = Number.isInteger(saved.visit.step) && saved.visit.step >= 0 && saved.visit.step < steps.length ? saved.visit.step : 0;
+  const errs = validateVisit(readVisit());
+  while (st > 0 && STEP_FIELDS.slice(0, st).flat().some((n) => errs[n])) st--;
+  goStep(st);
 } else if (saved.home && /^\d{1,2}-[A-D]$/.test(saved.home)) {
   const [f, l] = saved.home.split('-');
   const h = getHome(Number(f), l);
   if (h) { vFloor.value = String(h.floor); vHome.value = h.letter; }
   goStep(0);
 } else goStep(0);
+} catch { store.clear(); goStep(0); } // a draft that cannot be restored is thrown away, never fatal
 describeHome();
 zoneNote();
 
@@ -720,15 +719,6 @@ $('done-ics').addEventListener('click', () => {
 });
 
 /* ================= Shared kits: navigation and parts ================= */
-// Local workaround, shared kit left untouched: the nav kit ticks navigator.vibrate on every section
-// change, and Chrome logs an error when that happens before the first tap. Tick only after a real touch.
-try {
-  if (navigator.vibrate) {
-    const tick = navigator.vibrate.bind(navigator);
-    navigator.vibrate = (p) => (navigator.userActivation?.hasBeenActive ? tick(p) : false);
-  }
-} catch { /* no haptics, nothing lost */ }
-initParts();
 const openAllFloors = () => {
   const d = document.querySelector('.asks details:last-of-type');
   if (d) { d.open = true; d.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); d.querySelector('summary').focus({ preventScroll: true }); }
@@ -740,6 +730,9 @@ const startAt = (want) => {
 };
 nav = initNav(document.querySelector('[data-studio-nav]'), {
   title: 'Aangan 27',
+  // the bar's accent button is this site's one job, a site visit, drawn as a calendar page and labelled
+  actionIcon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v14H5z"/><path d="M5 10h14M9 4v4M15 4v4"/></svg>',
+  labels: { action: 'Visit' },
   actions: [
     { label: 'Request a site visit', href: '#visit' },
     { label: 'Find a home by floor', href: '#floors' },

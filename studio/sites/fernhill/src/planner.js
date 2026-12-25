@@ -9,6 +9,11 @@ import { load, save } from './store.js';
 import { toast, initAccordion, initTooltip } from '../../../shared/parts/parts.js';
 
 const FLAT_FEE = 45000;
+// The two ways of paying are called "about the same" when what they take differs by less
+// than this share of the plan's ending amount (0.1%). Inside it neither is called dearer.
+const TIE_BAND = 0.001;
+// The essay's stepped-up saver, for the one sentence in passage 6 that quotes a level point.
+const ESSAY_STEP = { monthly: 25000, years: 30, ret: 0.10, stepUp: 0.08, pct: 0.01, flatFee: FLAT_FEE, feeGrowth: 0.06 };
 
 // Illustrative starting values for each goal.
 const GOALS = {
@@ -234,11 +239,14 @@ export function initPlanner() {
     const svg = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-labelledby': 'planner-chart-title', focusable: 'false' }, plot);
 
     // The axis picks its own step: four or five lines whatever the size of the figures.
+    const goalY = yOf(target);
     const step = tickStep(yMax, ph > 230 ? 5 : 3);
     for (let v = step; v <= yMax * 1.001; v += step) {
       const y = r1(yOf(v));
       el('line', { class: 'c-grid', x1: g.l, x2: g.l + pw, y1: y, y2: y }, svg);
-      el('text', { class: 'c-axis-text', x: g.l, y: y - 5 }, svg).textContent = rupeesShort(v, false);
+      // The label sits on its gridline. Leave it out where the goal line would run through it.
+      const struck = goalY > y - 20 && goalY < y + 1;
+      if (!struck) el('text', { class: 'c-axis-text', x: g.l, y: y - 5 }, svg).textContent = rupeesShort(v, false);
     }
 
     // So does the time axis: the smallest round step that leaves room for each label.
@@ -332,8 +340,8 @@ export function initPlanner() {
       tr.append(
         th,
         cell('td', rupeesShort(row.balance), 'num'),
-        cell('td', rupees(row.pctCost), row.pctCost > row.flat ? 'num is-dearer' : 'num'),
-        cell('td', rupees(row.flat), row.flat > row.pctCost ? 'num is-dearer' : 'num'),
+        cell('td', rupeesShort(row.pctCost), row.pctCost > row.flat ? 'num is-dearer' : 'num'),
+        cell('td', rupeesShort(row.flat), row.flat > row.pctCost ? 'num is-dearer' : 'num'),
       );
       feesBody.appendChild(tr);
     }
@@ -346,18 +354,21 @@ export function initPlanner() {
     setOut('fees-years', yearsText(years));
     mark('pct-total', rupeesShort(t.pctTotal), t.pctTotal > t.flatTotal);
     mark('flat-total', rupeesShort(t.flatTotal), t.flatTotal > t.pctTotal);
-    mark('pct-taken', rupeesShort(t.pctTaken), t.pctTaken > t.flatTaken);
-    mark('flat-taken', rupeesShort(t.flatTaken), t.flatTaken > t.pctTaken);
+    const diff = t.pctTaken - t.flatTaken;
+    const tie = Math.abs(diff) <= t.end * TIE_BAND;
+    mark('pct-taken', rupeesShort(t.pctTaken), !tie && diff > 0);
+    mark('flat-taken', rupeesShort(t.flatTaken), !tie && diff < 0);
     setOut('fees-caption', `Your ${goal.name.toLowerCase().replace(/^a /, '')} plan from the planner: ${rupees(monthly)} a month, ${step > 0 ? `rising ${pctText(step)}% a year` : 'held flat'}, at an assumed ${pctText(ret)}% before any cost of advice. It ends at ${rupeesShort(t.end)}.`);
 
     const span = yearsText(years);
     const level = rupees(Math.round(t.breakEven / 100) * 100);
-    const diff = t.pctTaken - t.flatTaken;
-    const verdict = diff > 0
-      ? `Counting the growth each payment would have earned, our flat fee leaves this plan about ${about(diff)} better off after ${span} than ${aPct(pct)} yearly cost. The two are level at about ${level} a month to start. Below that, the percentage costs less than we do.`
-      : `On this plan our flat fee is the dearer way to pay for advice. Counting the growth each payment would have earned, it takes about ${about(-diff)} more from the ending amount than ${aPct(pct)} yearly cost, because it is paid from the first year. The two are level at about ${level} a month to start. For this goal on its own, wait.`;
+    const verdict = tie
+      ? `On this plan the two come out about the same either way. Counting the growth each payment would have earned, our flat fee and ${aPct(pct)} yearly cost each take about ${about(t.flatTaken)} from the ending amount after ${span}. The two are level at about ${level} a month to start.`
+      : diff > 0
+        ? `Counting the growth each payment would have earned, our flat fee leaves this plan about ${about(diff)} better off after ${span} than ${aPct(pct)} yearly cost. The two are level at about ${level} a month to start. Below that, the percentage costs less than we do.`
+        : `On this plan our flat fee is the dearer way to pay for advice. Counting the growth each payment would have earned, it takes about ${about(-diff)} more from the ending amount than ${aPct(pct)} yearly cost, because it is paid from the first year. The two are level at about ${level} a month to start. For this goal alone, you do not need us yet.`;
     setOut('fees-verdict', verdict);
-    out('fees-verdict').forEach((n) => { n.dataset.side = diff > 0 ? 'flat' : 'pct'; });
+    out('fees-verdict').forEach((n) => { n.dataset.side = tie ? 'level' : diff > 0 ? 'flat' : 'pct'; });
   }
 
   // ---- everything else ----
@@ -429,7 +440,7 @@ export function initPlanner() {
     setOut('future', rupeesShort(target));
     setOut('future-gloss', `${rupeesShort(today)} today, after ${yrs} at ${pctText(v.infl)}% inflation`);
     setOut('monthly', rupees(monthly));
-    const rising = v.step > 0 ? `rising ${pctText(v.step)}% each year` : 'held flat';
+    const rising = v.step > 0 ? `to start with, rising ${pctText(v.step)}% each year` : 'held flat';
     const costBit = v.cost > 0 ? `, less ${pctText(v.cost)}% in costs` : '';
     setOut('monthly-gloss', `${rising}, at an assumed ${pctText(v.ret)}% return${costBit}`);
 
@@ -469,6 +480,9 @@ export function initPlanner() {
   Object.keys(fields).forEach((key) => { read(key); paintSlider(fields[key]); });
   update();
   form.removeAttribute('aria-busy');
+  // Passage 6 quotes the level point for the essay's own saver. It comes from the same
+  // function as every break-even in the table, rounded to the nearest thousand.
+  setOut('essay-level', rupees(Math.round(feeTable(ESSAY_STEP).breakEven / 1000) * 1000));
   document.documentElement.dataset.planner = 'ready';
 
   if ('ResizeObserver' in window && plot) {

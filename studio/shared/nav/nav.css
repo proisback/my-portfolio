@@ -3,7 +3,8 @@
 :where(:root) {
   --nav-bg: #fff;
   --nav-ink: #16181d;
-  /* --nav-accent, --nav-accent-ink and --nav-border default to values derived from the two above */
+  /* --nav-accent, --nav-accent-ink and --nav-border default to values derived from the two above;
+     --nav-action-bg and --nav-action-ink (the action button) default to the accent pair */
   --nav-radius: 999px;
   --nav-blur: 16px;
   --nav-opacity: 82%;
@@ -122,10 +123,10 @@
   position: fixed; z-index: calc(var(--nav-z) + 3); right: var(--nav-gap); bottom: var(--sn-b);
   width: var(--sn-h); height: var(--sn-h); padding: 0; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center; gap: 8px;
-  border: 0; border-radius: var(--nav-radius); background: none; color: var(--sn-on); transform-origin: 50% 100%;
+  border: 0; border-radius: var(--nav-radius); background: none; color: var(--nav-action-ink, var(--sn-on)); transform-origin: 50% 100%;
 }
 .sn-action::before {
-  content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--sn-acc); box-shadow: var(--nav-shadow);
+  content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--nav-action-bg, var(--sn-acc)); box-shadow: var(--nav-shadow);
   transition: opacity var(--sn-in) var(--sn-e);
 }
 .sn-action[aria-expanded='true'] { color: var(--nav-ink); }
@@ -320,6 +321,24 @@ html.sn-pushed { overflow-x: hidden; touch-action: pan-y; }
     animation: sn-in var(--sn-in) var(--sn-e);
   }
   .sn-search:not(:focus-within) :is(ul, .sn-note) { display: none; }
+
+  /* When the items run out of room. The script raises data-fit one step at a time and stops as soon as they fit.
+     1: gaps and padding at their floor, search field at its narrowest.
+     2: the menu and action buttons lose their captions (icons, names kept for assistive tech).
+     3: items show icons; only the current one keeps its label. 4: icons only.
+     A hidden label is still the link's name and appears under its icon on hover and keyboard focus. */
+  [data-studio-nav][data-fit] > ul { gap: 0; }
+  [data-studio-nav][data-fit] > ul :is(a, .sn-tool) { gap: 6px; padding: 0 8px; }
+  [data-studio-nav][data-has-search][data-fit] { --sn-sw: 162px; }
+  [data-studio-nav][data-has-drawer][data-fit]:not([data-fit='1']) { --sn-bw: 48px; }
+  [data-fit]:not([data-fit='1']) > :is(.sn-action, .sn-burger) { padding: 0 12px; }
+  [data-fit]:not([data-fit='1']) > :is(.sn-action, .sn-burger) > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  [data-fit='3'] > ul a:not([aria-current]) > span, [data-fit='4'] > ul a > span {
+    position: absolute; z-index: 1; top: calc(100% + 8px); left: 0; max-width: none; padding: 4px 8px;
+    border-radius: min(var(--nav-radius), 6px); background: var(--nav-ink); color: var(--nav-bg);
+    opacity: 0; pointer-events: none;
+  }
+  [data-fit] > ul a:is(:hover, :focus-visible) > span { opacity: 1; }
 }
 
 /* Reduced motion: nothing moves; state changes are a quick fade */

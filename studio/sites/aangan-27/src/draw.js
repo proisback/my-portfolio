@@ -1,6 +1,6 @@
 // Everything drawn as SVG or HTML strings. No DOM access, so
 // scripts/prerender.mjs can write the same markup into index.html.
-import { FLOORS, HOMES, LETTERS, floorHomes, matches, short, num, STATUS_LABEL } from './inventory.js';
+import { FLOORS, HOMES, LETTERS, floorHomes, matches, short, num, STATUS_LABEL, PODIUM_M, FLOOR_HEIGHT_M, CAST_TO } from './inventory.js';
 
 /* ---------- Home plans ---------- */
 // One plan per home, generated from numbers. Drawn for a north-east corner in feet (x runs east,
@@ -222,13 +222,16 @@ export function planSVG(letter) {
   return out.join('');
 }
 
+// areas are printed exactly (to a quarter of a square foot), so the rows add up to the total as printed
+const sqft = (n) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(n);
+
 // The same numbers as a table: every room, its size, and the total against the stated carpet area.
 export function planRoomsHTML(letter) {
   const f = planFacts(letter);
   const rows = [...f.rooms].sort((a, b) => b.area - a.area)
-    .map((r) => `<tr><th scope="row">${r.name}</th><td>${ft(r.w)} × ${ft(r.h)} ft</td><td>${num(Math.round(r.area * 10) / 10)}</td></tr>`).join('');
+    .map((r) => `<tr><th scope="row">${r.name}</th><td>${ft(r.w)} × ${ft(r.h)} ft</td><td>${sqft(r.area)}</td></tr>`).join('');
   return `<table class="rooms"><caption>Rooms of home ${letter}, in feet</caption><thead><tr><th scope="col">Room</th><th scope="col">Size</th><th scope="col">Sq ft</th></tr></thead><tbody>${rows}</tbody>`
-    + `<tfoot><tr><th scope="row">All rooms and passages</th><td></td><td>${num(Math.round(f.total * 10) / 10)}</td></tr></tfoot></table>`
+    + `<tfoot><tr><th scope="row">All rooms and passages</th><td></td><td>${sqft(f.total)}</td></tr></tfoot></table>`
     + `<p class="rooms__note">Stated carpet area: ${num(f.carpet)} sq ft. It is every room and passage inside the outer walls, internal partitions included. The balcony, ${ft(f.balcony.depth)} × ${ft(f.balcony.length)} ft, is not counted.</p>`;
 }
 
@@ -315,3 +318,43 @@ export function elevationSVG(floor = 17) {
 }
 
 export { LETTERS };
+
+/* ---------- Section through the tower: every number comes from the same data as the explorer ---------- */
+export function sectionFacts() {
+  const roof = PODIUM_M + FLOORS * FLOOR_HEIGHT_M;
+  const cast = PODIUM_M + CAST_TO * FLOOR_HEIGHT_M;
+  const m = (n) => String(Math.round(n * 100) / 100); // metres, to the centimetre, no padding zeros
+  return {
+    roof, cast, m,
+    caption: `Section through the tower, to scale: a ${m(PODIUM_M)} m podium, then ${FLOORS} floors at ${m(FLOOR_HEIGHT_M)} m floor to floor, ${m(roof)} m to the roof slab. Shaded floors are cast: ${CAST_TO} of ${FLOORS}, up to ${m(cast)} m.`,
+  };
+}
+export function sectionSVG() {
+  const { roof, cast, m } = sectionFacts();
+  const k = 2.9;                 // px per metre
+  const base = 292, x0 = 58, w = 64, px = 40, pw = 100;
+  const y = (h) => r1(base - h * k);
+  const out = [`<svg class="section" viewBox="0 0 250 310" role="img" aria-label="Section through the tower. ${m(PODIUM_M)} metre podium, ${FLOORS} floors at ${m(FLOOR_HEIGHT_M)} metres each, ${m(roof)} metres to the roof slab. Floors 1 to ${CAST_TO} are cast.">`];
+  out.push(`<rect class="sec-cast" x="${px}" y="${y(PODIUM_M)}" width="${pw}" height="${r1(PODIUM_M * k)}"/>`);
+  out.push(`<rect class="sec-cast" x="${x0}" y="${y(cast)}" width="${w}" height="${r1((cast - PODIUM_M) * k)}"/>`);
+  out.push(`<rect class="sec-todo" x="${x0}" y="${y(roof)}" width="${w}" height="${r1((roof - cast) * k)}"/>`);
+  for (let f = 1; f <= FLOORS; f++) {
+    const fy = y(PODIUM_M + f * FLOOR_HEIGHT_M);
+    out.push(`<line class="${f <= CAST_TO ? 'sec-slab' : 'sec-slab sec-slab--todo'}" x1="${x0}" y1="${fy}" x2="${x0 + w}" y2="${fy}"/>`);
+    if (f % 5 === 0 || f === 1 || f === FLOORS) out.push(`<text class="sec-n" x="${x0 - 5}" y="${r1(fy + FLOOR_HEIGHT_M * k / 2 + 2.5)}">${f}</text>`);
+  }
+  out.push(`<line class="sec-ground" x1="8" y1="${base}" x2="242" y2="${base}"/>`);
+  // dimension string on the right: podium, cast height, full height
+  const dx = x0 + w + 34;
+  const dim = (h0, h1, x, label) => {
+    const a = y(h0), b = y(h1);
+    return `<path class="sec-dim" d="M${x} ${a}V${b}M${x - 3} ${a}h6M${x - 3} ${b}h6"/><text class="sec-t" x="${x + 6}" y="${r1((a + b) / 2 + 3)}">${label}</text>`;
+  };
+  out.push(dim(0, PODIUM_M, dx - 20, `${m(PODIUM_M)} m`));
+  out.push(dim(PODIUM_M, cast, dx - 20, `${m(cast - PODIUM_M)} m cast`));
+  out.push(dim(0, roof, dx + 40, `${m(roof)} m`));
+  out.push(`<text class="sec-t" x="${x0 + w / 2}" y="${r1(y(roof) - 6)}" text-anchor="middle">Roof slab</text>`);
+  out.push(`<text class="sec-t" x="${x0 + w / 2}" y="${base + 13}" text-anchor="middle">Road level</text>`);
+  out.push('</svg>');
+  return out.join('');
+}

@@ -286,7 +286,7 @@ export function createTower(canvas, { lite = false, onPick, onReady } = {}) {
   ps(-1.8, -1.8, 1.8, -1.8); ps(1.8, -1.8, 1.8, 1.8); ps(1.8, 1.8, -1.8, 1.8); ps(-1.8, 1.8, -1.8, -1.8);
   const plateGeo = new BufferGeometry();
   plateGeo.setAttribute('position', new Float32BufferAttribute(pl, 3));
-  const plateMat = new LineBasicMaterial({ color: 0xf6e3b4, transparent: true, opacity: 0, depthTest: false });
+  const plateMat = new LineBasicMaterial({ color: 0xf6e3b4, transparent: true, opacity: 0 });
   plate.add(new LineSegments(plateGeo, plateMat));
   const homeMat = new MeshBasicMaterial({ color: 0xf2d595, transparent: true, opacity: 0, depthWrite: false });
   const homeMesh = new Mesh(new PlaneGeometry(HALF - 0.15, HALF - 0.15), homeMat);

@@ -777,7 +777,7 @@ main > section,
 .times legend { margin-bottom: var(--s-3); }
 .times__zone { font-weight: 400; color: var(--ink-soft); }
 .times .tfield label { font-weight: 400; font-size: var(--t-fine); color: var(--ink-soft); }
-.times { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); column-gap: var(--s-5); }
+.times { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); column-gap: var(--s-5); }
 .times legend { grid-column: 1 / -1; }
 
 .tfield input, .tfield select {
@@ -1292,7 +1292,24 @@ html[data-planner='failed'] #planner-form { opacity: 0.45; }
   .group > summary::after { grid-column: 2; grid-row: 1 / span 2; }
 }
 
+/* ---------- large browser text on a narrow screen: let the planner's parts give way ---------- */
+
+.planner > *, .planner__inputs, .planner__results, .field__row > *, .fees__text, .fees__text > *, .call > *, .callform, .callform > * { min-width: 0; }
+.goals, .times { min-inline-size: 0; }
+.stepper { max-width: 100%; }
+.stepper__box { flex: 0 1 8.25rem; min-width: 3.5rem; }
+.readout, .goal__name, .field__label { overflow-wrap: anywhere; }
+
 /* ---------- the smallest phones ---------- */
+
+/* The fee table never pushes the page sideways: on narrow screens a figure and its unit
+   may sit on two lines, and if a row still cannot fit, the table scrolls inside its own box. */
+.fees__table { max-width: 100%; overflow-x: auto; }
+@media (max-width: 24rem) {
+  .ledger td { white-space: normal; }
+  .ledger th, .ledger td { padding-left: 0.375rem; }
+  .ledger thead th { hyphens: auto; }
+}
 
 @media (max-width: 22rem) {
   .ledger td { font-size: 0.9375rem; }
