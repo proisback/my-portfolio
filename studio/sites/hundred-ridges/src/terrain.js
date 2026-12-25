@@ -56,6 +56,10 @@ function cr(p0, p1, p2, p3, t) {
   return 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (3 * p1 - p0 - 3 * p2 + p3) * t3);
 }
 
+// Walking days as camp-to-camp legs, and the distance stated for each (approximate, km).
+export const DAY_LEGS = [[0, 1], [1, 2], [2, 4], [4, 5]];
+export const DAY_KM = [2.5, 8.5, 8, 6.5];
+
 function buildRoute() {
   const pts = [];
   const n = CTRL.length;
@@ -72,19 +76,31 @@ function buildRoute() {
   }
   const last = CTRL[n - 1];
   pts.push({ u: last.u, v: last.v, e: last.e });
-  let d = 0;
-  pts[0].d = 0;
+  let g = 0;
+  pts[0].g = 0;
   for (let i = 1; i < pts.length; i++) {
     const p = pts[i], q = pts[i - 1];
     const dx = (p.u - q.u) * SHEET_KM, dz = (p.v - q.v) * SHEET_KM, dy = (p.e - q.e) / 1000;
-    d += Math.sqrt(dx * dx + dz * dz + dy * dy) * TRAIL;
-    p.d = d;
+    g += Math.sqrt(dx * dx + dz * dz + dy * dy) * TRAIL;
+    p.g = g; // length of the drawn line
   }
+  // The distance shown anywhere (scrubber, day rows, totals) is the stated day distance,
+  // spread along the drawn line of that day. The sheet is illustrative; the build checks
+  // that each drawn day stays close to its stated distance.
+  const at = CTRL.map((c, i) => (c.camp ? i * PER : -1)).filter((i) => i >= 0);
+  let base = 0;
+  pts[0].d = 0;
+  DAY_LEGS.forEach(([a, b], k) => {
+    const s = at[a], e = at[b], g0 = pts[s].g, g1 = pts[e].g;
+    for (let i = s + 1; i <= e; i++) pts[i].d = base + ((pts[i].g - g0) / (g1 - g0)) * DAY_KM[k];
+    base += DAY_KM[k];
+  });
   return pts;
 }
 
 export const ROUTE = buildRoute();
 export const ROUTE_KM = ROUTE[ROUTE.length - 1].d;
+export const ROUTE_DRAWN_KM = ROUTE[ROUTE.length - 1].g;
 export const CAMPS = CTRL.map((c, i) => (c.camp ? { name: c.camp, i: i * PER } : null)).filter(Boolean)
   .map((c) => ({ ...c, ...ROUTE[c.i], f: ROUTE[c.i].d / ROUTE_KM }));
 
@@ -100,8 +116,7 @@ export function routeAt(f) {
 
 // The walking days of the flagship trek, measured off the route itself.
 export function dayStats() {
-  const legs = [[0, 1], [1, 2], [2, 4], [4, 5]];
-  return legs.map(([a, b]) => {
+  return DAY_LEGS.map(([a, b]) => {
     let up = 0, down = 0, top = 0;
     for (let i = CAMPS[a].i + 1; i <= CAMPS[b].i; i++) {
       const de = ROUTE[i].e - ROUTE[i - 1].e;
@@ -113,7 +128,7 @@ export function dayStats() {
       km: Math.round((CAMPS[b].d - CAMPS[a].d) * 2) / 2,
       up: Math.round(up / 10) * 10, down: Math.round(down / 10) * 10,
       camp: Math.round(CAMPS[b].e / 10) * 10, top: Math.round(top / 10) * 10,
-      f0: CAMPS[a].f, f1: CAMPS[b].f,
+      f0: CAMPS[a].f, f1: CAMPS[b].f, drawn: CAMPS[b].g - CAMPS[a].g,
     };
   });
 }

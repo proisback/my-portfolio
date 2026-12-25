@@ -8,7 +8,7 @@ import { drawing } from './drawing.js';
 import { stageText, ledgerRows } from './ledger.js';
 import { initNav, initSwipeTabs, initSwipeBack, remember, haptic } from '../../../shared/nav/nav.js';
 import { initParts, openActionSheet, openSheet, toast, banner, attachOverflowMenu, attachContextMenu } from '../../../shared/parts/parts.js';
-import { reducedMotion } from '../../../shared/motion.js';
+import { reducedMotion, dur, DUR_OUT } from '../../../shared/motion.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -403,7 +403,7 @@ function editLine(id) {
     inputs.od.focus({ preventScroll: true });
   };
   const sheet = $('#listSheet');
-  if (sheet.open) { closeLayers(); setTimeout(go, 200); } else go();
+  if (sheet.open) { closeLayers(); setTimeout(go, dur(DUR_OUT) + 50); } else go(); // after the sheet has left
 }
 async function clearList(anchor) {
   if (!lines.length) return;
@@ -444,24 +444,31 @@ $('#clearBtn').addEventListener('click', (e) => clearList(e.currentTarget));
 /* ------------------------------------------------------------------ */
 /* Layers: the back button closes the top one first                     */
 /* ------------------------------------------------------------------ */
-let skipPop = false, keepFocus = null, keepAt = null;
-function pushLayer() { try { history.pushState({ vjLayer: 1 }, ''); } catch { /* history unavailable */ } }
-function dropLayer() { try { if (history.state?.vjLayer) { skipPop = true; keepFocus = document.activeElement; keepAt = [scrollX, scrollY]; history.back(); } } catch { /* nothing to drop */ } }
-// Stepping back over a layer's entry makes the browser put the page where it was when the layer opened,
-// and on an address with a #section it also drops keyboard focus. Closing a layer must do neither.
+let skipPop = false, keepFocus = null, keepAt = null, depth = 0;
+const holdPlace = () => { keepAt = [scrollX, scrollY]; document.documentElement.style.scrollBehavior = 'auto'; };
+function pushLayer() { try { history.pushState({ vjLayer: 1 }, ''); depth++; } catch { /* history unavailable */ } }
+function dropLayer() { try { if (history.state?.vjLayer) { skipPop = true; depth = Math.max(0, depth - 1); keepFocus = document.activeElement; holdPlace(); history.back(); } } catch { /* nothing to drop */ } }
+// Stepping back over a layer's entry on an address with a #section makes the browser scroll towards that
+// section and drop keyboard focus. Closing a layer must do neither: scrolling is made instant for a moment
+// (so there is no glide to fight) and the place and the focus are put back before the next paint.
 function refocus() {
   const k = keepFocus, at = keepAt; keepFocus = keepAt = null;
   const put = () => {
     if (at && (Math.abs(scrollY - at[1]) > 1 || Math.abs(scrollX - at[0]) > 1)) scrollTo({ left: at[0], top: at[1], behavior: 'instant' });
     if (k && k !== document.body && k.isConnected && document.activeElement === document.body) k.focus({ preventScroll: true });
   };
-  put(); requestAnimationFrame(put); setTimeout(put, 80);
+  put(); requestAnimationFrame(put); setTimeout(() => { put(); document.documentElement.style.removeProperty('scroll-behavior'); }, 80);
 }
 function closeLayers() {
   $$('dialog[open]').forEach((d) => d.dispatchEvent(new Event('cancel', { cancelable: true })));
   nav?.closeMenu(); nav?.closeDrawer(); nav?.closeSearch();
 }
-addEventListener('popstate', () => { if (skipPop) { skipPop = false; refocus(); return; } closeLayers(); });
+addEventListener('popstate', () => {
+  if (skipPop) { skipPop = false; refocus(); return; }
+  // The Back button with a layer open: close it and stay exactly here.
+  if (depth > 0) { depth--; keepFocus = null; holdPlace(); closeLayers(); refocus(); return; }
+  closeLayers();
+});
 // Wrap a kit promise (sheet or action sheet): one history entry while it is open.
 function layer(promise) { pushLayer(); return promise.then((v) => { dropLayer(); return v; }); }
 
@@ -475,6 +482,8 @@ function openList() {
   done.then(() => back?.destroy());
 }
 $('#listBtn').addEventListener('click', openList);
+// The unit beside a number is part of the same target: tapping "mm" puts the cursor in the field.
+document.addEventListener('click', (e) => { const u = e.target.closest?.('.num__unit'); if (u) u.parentElement.querySelector('input')?.focus(); });
 
 /* ------------------------------------------------------------------ */
 /* Request form                                                        */
@@ -893,3 +902,4 @@ if (restored) {
 }
 $('#cfgWait').textContent = 'Loading the 3D part. The drawing and the numbers already work.';
 if ('requestIdleCallback' in window) requestIdleCallback(load3D, { timeout: 1200 }); else setTimeout(load3D, 300);
+{ const settle = () => setTimeout(() => document.documentElement.classList.add('is-settled'), 400); if (document.readyState === 'complete') settle(); else addEventListener('load', settle, { once: true }); }

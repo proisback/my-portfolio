@@ -121,6 +121,7 @@ const TRUE_NOTES = ['₹5.16 crore', '₹2.07 crore', '₹90.2 lakh', '₹89.8 l
     await page.screenshot({ path: `${OUT}${name}-04-fees.png` });
     const v0 = await page.textContent('[data-out="fees-verdict"]');
     assert(v0.includes('dearer way'), 'education plan: the page says its own flat fee is the dearer way to pay');
+    assert(v0.trim().endsWith('For this goal alone, you do not need us yet.') && !/\bwait\b/.test(v0), 'education plan: the verdict says you do not need us yet and says nothing about when to invest');
     await page.click('[data-key="pct"] .stepper__btn[data-dir="1"]');
     const v1 = await page.textContent('[data-out="fees-verdict"]');
     assert(v0 !== v1 && (await page.textContent('[data-out="pct-head"]')).includes('1.1%'), 'fee table follows the percentage input');

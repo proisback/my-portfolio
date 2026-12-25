@@ -9,7 +9,7 @@ import { dirname, resolve } from 'node:path';
 import { sectionSVG } from './section.mjs';
 import { planSVG, planArea } from './plan.mjs';
 import { DEFAULTS, TYPES, FINISHES, CITIES, PARTS, estimate, inr, inrWords, AREA_MIN, AREA_MAX } from '../src/estimate.js';
-import { sunState, clock, COURT_M } from '../src/sun.js';
+import { sunState, clock, COURT_M, westWindow } from '../src/sun.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -22,7 +22,8 @@ const PROJECTS = [
     no: '24-03', name: 'Kere Mane', place: 'Kanakapura Road, Bengaluru', year: 2024, type: 'New home', north: 12, entry: { room: 0, side: 'left', at: 0.3 },
     text: 'A house for a family of five beside a seasonal tank. Eight rooms wrap one courtyard, so nobody walks through a bedroom to reach the kitchen. The earth for the walls came out of the rainwater sump. Built in 15 months, two of them lost to a long monsoon.',
     facts: [['Walls', 'Rammed earth, 450 mm'], ['Roof', 'Reclaimed teak, clay tile'], ['On site', '15 months']],
-    rooms: [R(0, 0, 7, 5, 'Living'), R(7, 0, 5, 5, 'Dining'), R(12, 0, 4, 5, 'Kitchen'), R(0, 5, 5, 5, 'Bed'), R(5, 5, 6, 5, 'Court', true), R(11, 5, 5, 5, 'Study'), R(0, 10, 6, 4, 'Bed'), R(6, 10, 3, 4, 'Bath'), R(9, 10, 7, 4, 'Bed')],
+    rooms: [R(0, 0, 7, 5, 'Living'), R(7, 0, 5, 5, 'Dining'), R(12, 0, 4, 5, 'Kitchen'), R(0, 5, 5, 5, 'Bed'), R(5, 5, 6, 5, 'Court', true), R(11, 5, 5, 5, 'Study'), R(0, 10, 7.5, 4, 'Bed'), R(7.5, 10, 2.5, 4, 'Bath'), R(10, 10, 6, 4, 'Bed')],
+    walls: [[3, 6], [6, 7], [7, 8]],
   },
   {
     no: '23-06', name: 'House on a Ragi Field', place: 'Doddaballapur', year: 2023, type: 'New home', north: -24, entry: { room: 0, side: 'top', at: 0.25 }, walls: [[0, 3], [1, 3]],
@@ -40,7 +41,8 @@ const PROJECTS = [
     no: '22-05', name: 'Sampige House', place: 'Malleshwaram, Bengaluru', year: 2022, type: 'Renovation', north: 40, entry: { room: 0, side: 'top', at: 0.25 }, party: ['left', 'right'],
     text: 'A narrow 1960s house between two taller neighbours. We cut a small light court into the middle of the plan and opened the dark rooms on either side onto it. Two walls were rebuilt in rammed earth, the rest kept and lime plastered.',
     facts: [['New work', 'Light court, two earth walls'], ['Kept', 'Roof slab, front rooms'], ['On site', '7 months']],
-    rooms: [R(0, 0, 10, 4.5, 'Living'), R(0, 4.5, 4, 4, 'Kitchen'), R(4, 4.5, 3, 4, 'Court', true), R(7, 4.5, 3, 4, 'Bath'), R(0, 8.5, 5, 4.5, 'Bed'), R(5, 8.5, 5, 4.5, 'Bed')],
+    rooms: [R(0, 0, 10, 4.5, 'Living'), R(0, 4.5, 3.5, 4, 'Kitchen'), R(3.5, 4.5, 4, 4, 'Court', true), R(7.5, 4.5, 2.5, 4, 'Bath'), R(0, 8.5, 5.5, 4.5, 'Bed'), R(5.5, 8.5, 4.5, 4.5, 'Bed')],
+    walls: [[4, 5]],
   },
   {
     no: '21-04', name: "Weaver's Studio and Home", place: 'Channapatna', year: 2021, type: 'New home', north: -8, entry: { room: 3, side: 'top', at: 0.7 },
@@ -52,7 +54,7 @@ const PROJECTS = [
     no: '24-07', name: 'Flat on 4th Main', place: 'Indiranagar, Bengaluru', year: 2024, type: 'Interiors only', north: 90, entry: { room: 0, side: 'left', at: 0.75 },
     text: 'No earth walls here: the structure is a concrete apartment block. We took the flat back to its shell, plastered every wall in lime, laid stone floors and built all the joinery from reclaimed teak. It shows what the materials do even when the building is not ours.',
     facts: [['Plaster', 'Lime, on existing block walls'], ['Joinery', 'Reclaimed teak throughout'], ['On site', '4 months']],
-    rooms: [R(0, 0, 7, 5.5, 'Living'), R(7, 0, 5, 3.5, 'Kitchen'), R(7, 3.5, 5, 2, 'Bath'), R(0, 5.5, 4.5, 4.5, 'Bed'), R(4.5, 5.5, 3, 4.5, 'Bath'), R(7.5, 5.5, 4.5, 4.5, 'Bed')],
+    rooms: [R(0, 0, 7, 5.5, 'Living'), R(7, 0, 5, 3.5, 'Kitchen'), R(7, 3.5, 5, 2, 'Hall'), R(0, 5.5, 4.5, 4.5, 'Bed'), R(4.5, 5.5, 3, 4.5, 'Bath'), R(7.5, 5.5, 4.5, 4.5, 'Bed')],
   },
 ];
 
@@ -87,13 +89,19 @@ const projectRows = PROJECTS.map((p, i) => {
 /* Section captions                                                    */
 /* ------------------------------------------------------------------ */
 const tip = (word, text) => `<button type="button" class="term" data-pk-tip="${text}">${word}</button>`;
+// The west wall sentence is computed, not typed: it comes from the geometry that draws the light.
+const WW = westWindow();
+const hm = (t) => { const m = Math.round((t * 60) / 5) * 5; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+const WEST_LINE = WW
+  ? `The west rooms sit behind a verandah. Low morning sun slips under its eave from about ${hm(WW.from)} to ${hm(WW.to)} and reaches the foot of that wall and its doorway, ${WW.max.toFixed(1)} m of it at most. For the rest of the day the wall is in shade.`
+  : 'The west rooms sit behind a verandah, and direct sun does not reach their wall at any hour.';
 const STEPS = [
   ['Stone plinth', 'First, keep the earth dry.', 'The house stands on a granite rubble ' + tip('plinth', 'The raised stone base a wall stands on, which keeps it clear of wet ground.') + ', 600 mm clear of the ground. Dense stone draws up very little water, and a damp-proof course on top stops the rest, so monsoon splash and rising damp end here, well below the first lift of earth. Every problem people fear in a mud wall starts with water at its foot. So that is where we spend the stone.'],
   ['Rammed-earth walls', 'Walls made from the plot.', 'Soil dug for the foundations is sieved, mixed with a small share of lime or cement, depending on the soil test, and rammed in 150 mm lifts inside steel formwork. The wall that comes out is 450 mm thick and carries the roof on its own, with no concrete columns. You can read each lift as a faint line, like strata in a cutting.'],
   ['Lime plaster', 'A finish that lets the wall breathe.', 'Inside, three coats of lime plaster, 20 mm in all. Lime lets moisture pass through instead of trapping it, so rooms do not smell damp in July. It is also soft enough to repair. A chipped corner is an afternoon for any mason, not a rebuild.'],
   ['Timber roof', 'Old timber, new roof.', 'Rafters and floor joists are reclaimed teak and other old hardwoods from demolished Bengaluru houses, checked, de-nailed and re-sawn. Clay tiles sit on top. The eaves run 800 mm past the wall, so rain rarely reaches the earth face at all.'],
   ['Courtyard and planting', 'One room has no roof.', 'The courtyard is six metres from wall to wall. A verandah takes the first metre and a half, and the rest is paved and open to the sky between the eaves. Every room opens onto it, which gives every room light and air from two sides. A champaka tree, planted well grown, starts to shade the paving within a few summers, and the stone basin takes the first roof water of the season.'],
-  ['Sun and shade', 'Why it stays cool.', 'Follow the sun across the section. The paving takes direct sun for a few hours either side of noon. The west rooms sit behind a verandah, which keeps the sun off their wall all day. The courtyard wall of the east wing has no verandah and takes the afternoon sun, and 450 mm of earth is slow to pass it on: the warmth reaches the room after dark. Warm air rises out of the courtyard and pulls cooler air through the rooms. Drag the time under the drawing and read both figures.'],
+  ['Sun and shade', 'Why it stays cool.', 'Follow the sun across the section. The paving takes direct sun for a few hours either side of noon. ' + WEST_LINE + ' The courtyard wall of the east wing has no verandah and takes the afternoon sun, and 450 mm of earth is slow to pass it on: the warmth reaches the room after dark. Warm air rises out of the courtyard and pulls cooler air through the rooms. Drag the time under the drawing and read the three figures.'],
 ];
 
 const stepsHTML = STEPS.map(([tag, head, body], i) => `
@@ -254,7 +262,7 @@ const html = `<!doctype html>
               <input type="range" id="sun-time" min="6.5" max="18.5" step="0.25" value="${SUN0}" aria-describedby="sun-read">
               <input type="time" id="sun-clock" class="sunctl__time" min="06:30" max="18:30" step="900" value="${clock(SUN0)}" aria-label="Exact time of day">
             </div>
-            <p class="sunctl__read" id="sun-read">Direct sun on <b data-sun="metres">${S0.litMetres.toFixed(1)}</b> m of the ${COURT_M.toFixed(1)} m of open paving and <b data-sun="wall">${S0.wallMetres.toFixed(1)}</b> m of the east wing's wall. <span class="sunctl__note">Schematic: the sun path is simplified to the plane of this section. It is not a solar study.</span></p>
+            <p class="sunctl__read" id="sun-read">Direct sun on <b data-sun="metres">${S0.litMetres.toFixed(1)}</b> m of the ${COURT_M.toFixed(1)} m of open paving, <b data-sun="west">${S0.westMetres.toFixed(1)}</b> m of the west wall under the verandah and <b data-sun="wall">${S0.wallMetres.toFixed(1)}</b> m of the east wing's wall. <span class="sunctl__note">Schematic: an equinox day at about 13 degrees north, with the sun path simplified to the plane of this section. It is not a solar study.</span></p>
           </figcaption>
         </figure>
 

@@ -193,6 +193,7 @@ export function initForm(estimator) {
     brief.hidden = true;
     form.hidden = false;
     document.documentElement.classList.remove('has-brief');
+    saveDraft({ brief: values() });   // sending cleared the draft: editing again starts a new one
     fields[0].focus();
   });
 

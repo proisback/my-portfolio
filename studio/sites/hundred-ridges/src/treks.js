@@ -133,16 +133,25 @@ export function campName(d) {
 }
 // Distance on foot: the sum of the day rows. Every total on the page comes from here.
 export function walkKm(trek) { return trek.days.reduce((s, d) => s + d.km, 0); }
-// Rise in sleeping height for each night, counted only above 3,000 m.
+// Rise in sleeping height for each night after the first, counted in full whenever the
+// night is spent above 3,000 m. (The first night is compared with the meeting town instead.)
 export function sleepGains(trek) {
-  let prev = trek.start;
-  return trek.days.map((d) => { const g = d.camp > 3000 ? d.camp - Math.max(prev, 3000) : 0; prev = d.camp; return g; });
+  return trek.days.map((d, i) => (i > 0 && d.camp > 3000 ? Math.max(0, d.camp - trek.days[i - 1].camp) : 0));
 }
 export function sleepGain(trek) { return Math.max(...sleepGains(trek)); }
+// One line every trek carries: its largest rise in sleeping height, read from the rows.
+export function sleepSummary(trek, guide = 500) {
+  const gains = sleepGains(trek);
+  const max = Math.max(...gains), night = gains.indexOf(max) + 1;
+  if (max <= 0) return `No night above 3,000 m is higher than the night before it.`;
+  return max > guide
+    ? `Largest rise in sleeping height: ${fmtM(max)}, on night ${night}. That is more than the ${fmtM(guide)} a night we aim for above 3,000 m.`
+    : `Largest rise in sleeping height above 3,000 m: ${fmtM(max)}, on night ${night}. That is within the ${fmtM(guide)} a night we aim for.`;
+}
 // What a trek's own day table says about height. Every clause is read from the rows:
 // nothing here is a promise, and nothing is said that the table does not show.
 export function heightNotes(trek, guide = 500) {
-  const notes = [];
+  const notes = [sleepSummary(trek, guide)];
   const longest = Math.max(...trek.days.map((d) => d.km));
   const first = trek.days[0];
   if (first.camp > 3000 && first.camp - trek.meetAlt >= 800) {
@@ -151,13 +160,17 @@ export function heightNotes(trek, guide = 500) {
   const gains = sleepGains(trek);
   trek.days.forEach((d, i) => {
     if (i === 0 || gains[i] <= guide) return;
-    const next = trek.days[i + 1];
+    const prev = trek.days[i - 1], next = trek.days[i + 1];
+    const part = prev.camp < 3000 ? `, of which ${fmtM(d.camp - 3000)} is above 3,000 m` : '';
     const size = d.km === longest ? ', the longest day of the trek' : d.km <= 5 ? ', a short day' : '';
+    let before = '';
+    if (/^Rest day/.test(prev.to)) before = ' The day before is a rest day.';
+    else if (prev.km && prev.km <= 5) before = ` The day before is a short one, ${prev.km} km.`;
     let after = '';
     if (next && /^Rest day/.test(next.to)) after = ' The next day is a rest day at the same height.';
     else if (next && next.km && next.camp < d.camp) after = ` The next day is ${next.km} km and ends ${fmtM(d.camp - next.camp)} lower, at ${fmtM(next.camp)}.`;
     else if (next && next.km) after = ` The next day is ${next.km} km and sleeps higher again, at ${fmtM(next.camp)}.`;
-    notes.push(`Night ${i + 1}, at ${campName(d)} (${fmtM(d.camp)}), is ${fmtM(gains[i])} higher than the night before. That is more than the ${fmtM(guide)} a night we plan to above 3,000 m, and it comes on a ${d.km} km day${size}.${after} Both leaders check everyone that evening, and anyone unwell does not go higher.`);
+    notes.push(`Night ${i + 1}, at ${campName(d)} (${fmtM(d.camp)}), is ${fmtM(gains[i])} higher than the night before (${fmtM(prev.camp)})${part}. That is more than the ${fmtM(guide)} a night we aim for above 3,000 m, and it comes on ${/^(8|11|18)/.test(String(d.km)) ? 'an' : 'a'} ${d.km} km day${size}.${before}${after} Both leaders check everyone that evening, and anyone unwell does not go higher.`);
   });
   return notes;
 }

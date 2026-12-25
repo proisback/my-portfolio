@@ -138,7 +138,7 @@
 <text class="sd-txt" x="320" y="420" text-anchor="middle">Roof section looking south</text></svg>
             <figcaption>
               <span class="stage-tag"><span id="stage-tag">Sun arc diagram, Pune 18.5&deg; N</span> <button type="button" class="pk-info tip" id="tip-tilt" aria-label="About panel tilt" data-pk-tip="Tilt is the angle between a panel and the flat roof. About 15 to 20 degrees, facing south, suits Pune's latitude." hidden></button></span>
-              <span class="stage-tag stage-tag--n" id="stage-north" hidden>Seen from the north. Dashed arcs: June and December. Shadows are drawn, not deducted. Drag the model to move the sun.</span>
+              <span class="stage-tag stage-tag--n" id="stage-north" hidden>Seen from the north and above, so the December arc sits higher on screen although the December sun is lower (48° at noon against 85° in June). Dashed arcs: June and December. Shadows are drawn, not deducted. Drag the model to move the sun.</span>
               <button type="button" class="link-btn stage-load" id="stage-3d" hidden>Show the 3D roof model</button>
               <span class="stage-tag stage-loading" id="stage-loading" role="status" hidden>Loading the 3D roof model</span>
             </figcaption>
@@ -149,7 +149,7 @@
             <table class="stat-table stat-table--tight" aria-live="off">
               <caption class="vh">Sun position and panel output at the chosen time</caption>
               <tbody>
-                <tr><th scope="row">Clock time</th><td><span data-out="sunTime">12:30</span></td><th scope="row">Month</th><td><span data-out="sunMonth">March</span></td></tr>
+                <tr><th scope="row">Clock time, IST</th><td><span data-out="sunTime">12:30</span></td><th scope="row">Month</th><td><span data-out="sunMonth">March</span></td></tr>
                 <tr><th scope="row">Sun height</th><td><span data-out="sunAlt">69°</span></td><th scope="row">Bearing</th><td><span data-out="sunAz">170° S</span></td></tr>
                 <tr><th scope="row">Output now</th><td><span data-out="sunOut">75%</span> of rated</td><th scope="row">Day yield</th><td><span data-out="sunYield">5.4</span> kWh per kW</td></tr>
               </tbody>
@@ -283,17 +283,17 @@
                 <tbody>
                   <tr>
                     <th scope="row"><label for="a-genPerKw">Generation per kW per day</label><small>Year-round average, monsoon included.</small></th>
-                    <td><div class="unit-input unit-input--sm"><input id="a-genPerKw" data-assume="genPerKw" type="number" inputmode="decimal" min="0.1" max="8" step="0.1" value="4"><span aria-hidden="true">kWh</span></div><p class="row-error" id="e-genPerKw" hidden>Enter a value above 0.</p></td>
+                    <td><div class="unit-input unit-input--sm"><input id="a-genPerKw" data-assume="genPerKw" type="number" inputmode="decimal" min="0.1" max="8" step="0.1" value="4"><span aria-hidden="true">kWh</span></div><p class="row-error" id="e-genPerKw" hidden>Enter a value above 0, up to 8.</p></td>
                     <td><button type="button" class="link-btn" data-reset="genPerKw">Reset to <span data-default="genPerKw">4.0</span></button></td>
                   </tr>
                   <tr>
                     <th scope="row"><label for="a-costPerKw">Installed cost per kW</label><small>Panels, inverter, structure, labour, paperwork.</small></th>
-                    <td><div class="unit-input unit-input--sm"><span aria-hidden="true">&#8377;</span><input id="a-costPerKw" data-assume="costPerKw" type="number" inputmode="numeric" min="1" step="500" value="55000"></div><p class="row-error" id="e-costPerKw" hidden>Enter a value above 0.</p></td>
+                    <td><div class="unit-input unit-input--sm"><span aria-hidden="true">&#8377;</span><input id="a-costPerKw" data-assume="costPerKw" type="number" inputmode="numeric" min="1" max="300000" step="500" value="55000"></div><p class="row-error" id="e-costPerKw" hidden>Enter a value above 0, up to 3,00,000.</p></td>
                     <td><button type="button" class="link-btn" data-reset="costPerKw">Reset to <span data-default="costPerKw">55,000</span></button></td>
                   </tr>
                   <tr>
                     <th scope="row"><label for="a-tariff">Energy charge you pay per unit</label><small>Used flat. Slabs are ignored, and that can matter. Check your bill.</small></th>
-                    <td><div class="unit-input unit-input--sm"><span aria-hidden="true">&#8377;</span><input id="a-tariff" data-assume="tariff" type="number" inputmode="decimal" min="0.1" step="0.1" value="10"></div><p class="row-error" id="e-tariff" hidden>Enter a value above 0.</p></td>
+                    <td><div class="unit-input unit-input--sm"><span aria-hidden="true">&#8377;</span><input id="a-tariff" data-assume="tariff" type="number" inputmode="decimal" min="0.1" max="50" step="0.1" value="10"></div><p class="row-error" id="e-tariff" hidden>Enter a value above 0, up to 50.</p></td>
                     <td><button type="button" class="link-btn" data-reset="tariff">Reset to <span data-default="tariff">10.0</span></button></td>
                   </tr>
                   <tr>
@@ -328,7 +328,7 @@
                   </tr>
                   <tr>
                     <th scope="row"><label for="a-areaPerKw">Roof area per kW</label><small>Includes walkways and row spacing.</small></th>
-                    <td><div class="unit-input unit-input--sm"><input id="a-areaPerKw" data-assume="areaPerKw" type="number" inputmode="numeric" min="1" step="5" value="100"><span aria-hidden="true">sq ft</span></div><p class="row-error" id="e-areaPerKw" hidden>Enter a value above 0.</p></td>
+                    <td><div class="unit-input unit-input--sm"><input id="a-areaPerKw" data-assume="areaPerKw" type="number" inputmode="numeric" min="1" max="400" step="5" value="100"><span aria-hidden="true">sq ft</span></div><p class="row-error" id="e-areaPerKw" hidden>Enter a value above 0, up to 400.</p></td>
                     <td><button type="button" class="link-btn" data-reset="areaPerKw">Reset to <span data-default="areaPerKw">100</span></button></td>
                   </tr>
                 </tbody>
@@ -375,7 +375,7 @@
                 <tr><th scope="row">Inverter replacement, year 12</th><td data-out="inverter">₹1,88,400</td></tr>
                 <tr><th scope="row">Payback <button type="button" class="pk-info tip" aria-label="About payback" data-pk-tip="Payback is the point at which bill reductions, less upkeep, add up to what the system cost you."></button></th><td><span data-out="payback">3.8</span> <i>years</i></td></tr>
                 <tr><th scope="row">Net position after 25 years</th><td data-out="total25">₹1.31 crore</td></tr>
-                <tr><th scope="row">Share of your units covered</th><td data-out="coverage">100%</td></tr>
+                <tr><th scope="row">Share of your units generated</th><td data-out="coverage">100%</td></tr>
               </tbody>
             </table>
             <p class="res-limit" data-out="paybackNote">Payback follows the energy charge and the cost per kW, not the size of the bill. If generation runs 15% lower: 4.4 years.</p>

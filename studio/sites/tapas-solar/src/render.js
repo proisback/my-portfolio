@@ -210,7 +210,7 @@ export function outputs(s, res) {
     : `Your use is the limit. ${kw(res.systemKw)} kW covers your units and takes ${inr(res.areaUsed)} of your ${inr(s.area)} sq ft. We do not size beyond what you can use.`;
   return {
     ...o,
-    saving1: rupees(res.saving1),
+    saving1: signed(res.saving1),
     systemKw: kw(res.systemKw),
     gen1: inr(res.gen1),
     payback: res.payback === null ? 'Over 25' : res.payback.toFixed(1),
@@ -230,7 +230,7 @@ export function outputs(s, res) {
     inverter: rupees(res.inverter),
     paybackNote: `Payback follows the energy charge and the cost per kW, not the size of the bill. ${res.paybackLow === null ? 'If generation runs 15% lower, it does not pay back within 25 years.' : `If generation runs 15% lower: ${res.paybackLow.toFixed(1)} years.`}`,
     heroNote: heroNote(s),
-    remainNote: `Against a yearly bill of about ${rupees(res.yearBill)}. Roughly ${rupees(res.remaining1)} stays payable: ${res.coverage < 0.995 ? 'fixed charges, taxes and the units the system does not cover' : 'fixed charges and taxes'}.`,
+    remainNote: `Against a yearly bill of about ${rupees(res.yearBill)}. Roughly ${rupees(res.remaining1)} stays payable: ${remainParts(s, res)}.`,
     limit,
     planNote: `${Math.round(res.roofUsed * 100)}% of the usable roof is used by the array at ${trim(res.systemKw, 1)} kW.`,
   };
@@ -273,4 +273,15 @@ export function sunSystem(s, res, monthIndex, hour) {
   const now = res.systemKw * panelOutput(monthIndex, hour);
   const worth = day * s.tariff * (s.creditRate / 100);
   return `Your ${kw(res.systemKw)} kW system on an average ${m.name} day: ${now.toFixed(1)} kW at ${clock(hour)}, about ${inr(Math.round(day))} kWh over the day, worth about ${rupees(Math.round(worth / 10) * 10)} at your energy charge.`;
+}
+
+// Negative money reads -\u20B917,270 everywhere, never \u20B9-17,270.
+function signed(v) { return v < 0 ? `-${rupees(-v)}` : rupees(v); }
+
+// What is left on the bill, named from the same inputs the calculator used.
+function remainParts(s, res) {
+  const parts = ['fixed charges and taxes'];
+  if (s.creditRate < 100) parts.push('units credited at less than full value');
+  if (res.coverage < 0.995) parts.push('the units the system does not cover');
+  return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
 }

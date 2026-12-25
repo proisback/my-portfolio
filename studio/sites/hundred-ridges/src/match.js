@@ -11,6 +11,8 @@ export const FIRST_CAMP = 3500;
 export const BIG_STEP = 1500; // above this the fit shown is capped
 export const CAP_BIG = 75;
 export const CAP_FIRST = 60;
+export const NEW_TO_HEIGHT = 3000; // anyone whose highest is below this gets the full health note
+export const STRETCH_GRADE = 2; // being one fitness step short is accepted only up to this grade
 
 const SHOULDER = {
   3: 'deep snow still lies on the upper trail',
@@ -35,26 +37,36 @@ export function score(a, rules = DEFAULT_RULES) {
   const out = TREKS.map((t) => {
     const no = [];
     const parts = [];
-    const need = t.days.length + rules.travelDays;
     const step = t.maxAlt - a.highest;
     const top = highCamp(t);
     const inSeason = t.season.includes(a.month);
-    // Height: a jump beyond the cap rules a trek out, unless its camps stay low enough for a first trek.
+    const fd = a.fitness - t.fitnessMin;
+    const needFit = FITNESS[t.fitnessMin - 1].toLowerCase();
+    // Height: a jump beyond the cap rules a trek out, unless its camps stay low enough for a first trek
+    // and the visitor already has the fitness the route asks for.
     const overCap = step > rules.maxStep;
-    const firstStep = overCap && top <= FIRST_CAMP;
+    const lowCamp = overCap && top <= FIRST_CAMP;
+    const firstStep = lowCamp && fd >= 0;
+    // A first step carries a condition: one night at the meeting town before the trek. That night is counted.
+    const early = firstStep ? 1 : 0;
+    const need = t.days.length + rules.travelDays + early;
 
     if (!inSeason) {
       no.push({ k: 'season', text: `Out of season. We do not run it in ${month}. It runs ${listRuns(t.season)}.` });
     }
     if (a.days < need) {
-      no.push({ k: 'time', text: `Too long for your leave. It needs ${need} days (${t.days.length} on the trek, ${rules.travelDays} getting to ${t.meet} and home). You have ${a.days}.` });
+      no.push({ k: 'time', text: `Too long for your leave. It needs ${need} days (${t.days.length} on the trek, ${rules.travelDays} getting to ${t.meet} and home${early ? `, and 1 for the early night at ${t.meet} that a first time at height needs` : ''}). You have ${a.days}.` });
     }
-    if (overCap && !firstStep) {
+    if (overCap && !lowCamp) {
       const enough = Math.ceil((t.maxAlt - rules.maxStep) / 100) * 100;
       no.push({ k: 'altitude', text: `Altitude jump too large. It tops out at ${fmtM(t.maxAlt)} and its highest camp is at ${fmtM(top)}. That is ${fmtM(step)} above your highest so far, and we cap a step at ${fmtM(rules.maxStep)} when the camps are above ${fmtM(FIRST_CAMP)}. A trek that takes you to ${fmtM(enough)} first would change this.` });
     }
-    if (a.fitness < t.fitnessMin - 1) {
-      no.push({ k: 'fitness', text: `Fitness gap. This one needs "${FITNESS[t.fitnessMin - 1].toLowerCase()}". That is two steps above where you are today. Reaching the step below it would change this.` });
+    if (fd <= -2) {
+      no.push({ k: 'fitness', text: `Fitness gap. This one needs "${needFit}". That is two steps above where you are today. Reaching ${t.grade > STRETCH_GRADE ? 'it' : 'the step below it'} would change this.` });
+    } else if (fd === -1 && t.grade > STRETCH_GRADE) {
+      no.push({ k: 'fitness', text: `Fitness gap. A route graded ${t.gradeName.toLowerCase()} needs its full fitness level: "${needFit}". That is one step above where you are today. Reaching it would change this.` });
+    } else if (fd === -1 && lowCamp) {
+      no.push({ k: 'fitness', text: `Two stretches at once. This would be your first time at height, and the route also needs "${needFit}", one step above where you are today. Reaching that step would change this.` });
     }
     const inMonth = t.departures.filter(([d]) => Number(d.slice(5, 7)) === a.month);
     const room = inMonth.filter(([, left]) => left >= a.group);
@@ -75,17 +87,16 @@ export function score(a, rules = DEFAULT_RULES) {
         : !overCap ? `${fmtM(t.maxAlt)} is a large step: ${fmtM(step)} above your highest so far. Possible, but go slowly, and talk to your doctor and to a leader before you commit.`
         : `${fmtM(t.maxAlt)} is ${fmtM(step)} above anywhere you have been. It stays on the list only because its highest camp is ${fmtM(top)}.` });
     // fitness
-    const fd = a.fitness - t.fitnessMin;
     parts.push({ k: 'fitness', label: 'Fitness', max: WEIGHTS.fitness, pts: fd >= 1 ? 25 : fd === 0 ? 19 : 6,
       why: fd >= 2 ? 'Well within your fitness. You may find it easy.'
         : fd === 1 ? 'Comfortably within your fitness, with something in reserve.'
         : fd === 0 ? 'Matches your fitness today. Keep training until you leave.'
-        : `A stretch. Get to "${FITNESS[t.fitnessMin - 1].toLowerCase()}" at least six weeks before the departure.` });
+        : `A stretch. Get to "${needFit}" at least six weeks before the departure.` });
     // time
     const spare = a.days - need;
     parts.push({ k: 'time', label: 'Leave', max: WEIGHTS.time, pts: spare >= 1 ? 20 : spare === 0 ? 12 : 0,
-      why: spare >= 1 ? `Needs ${need} of your ${a.days} days, leaving ${spare} spare for weather or a late train.`
-        : spare === 0 ? `Uses all ${a.days} of your days. One landslide on the road and you are late back.`
+      why: spare >= 1 ? `Needs ${need} of your ${a.days} days${early ? `, counting the early night at ${t.meet}` : ''}, leaving ${spare} spare for weather or a late train.`
+        : spare === 0 ? `Uses all ${a.days} of your days${early ? `, counting the early night at ${t.meet}` : ''}. One landslide on the road and you are late back.`
         : `Needs ${need} days. You have ${a.days}.` });
     // season
     if (inSeason) {
@@ -114,9 +125,9 @@ export function score(a, rules = DEFAULT_RULES) {
     // what this trek's own day table says about height, plus what the visitor's step adds
     const notes = heightNotes(t, rules.sleepGuide);
     if (firstStep) {
-      notes.unshift(`A first step, with conditions. You would go ${fmtM(step)} higher than you have been. We take first-timers here because nobody sleeps above ${fmtM(top)}. The conditions: reach ${t.meet} a day early and sleep there, and speak to a leader before the place is confirmed.`);
+      notes.unshift(`A first step, with conditions. You would go ${fmtM(step)} higher than you have slept or walked. We take first-timers here because nobody sleeps above ${fmtM(top)}. The conditions: reach ${t.meet} a day early and sleep there (that night is counted in the ${need} days this needs), and speak to a leader before the place is confirmed. If you have a heart or lung condition, talk to a doctor before you ask for a place. The symptoms to report, and what happens if they get worse, are in the note above this list.`);
     } else if (step > 1300 && !overCap) {
-      notes.unshift(`You would go ${fmtM(step)} higher than you have been. A headache and poor sleep are common at ${fmtM(top)}. Tell a leader early. Going down is always an option and never a failure.`);
+      notes.unshift(`You would go ${fmtM(step)} higher than you have slept or walked. A headache and poor sleep are common at ${fmtM(top)}. Tell a leader early. Going down is always an option and never a failure.`);
     }
 
     return { trek: t, no, parts, total, raw, capNote, need, step, firstStep, dep: room[0] || null, deps: room, notes };

@@ -751,3 +751,4 @@ h1, h2, h3, p, dd, dt, th, td, label, summary { overflow-wrap: break-word; }
   .home-row__price, .home-row__status { text-align: left; }
   .home-row__facing { display: block; margin-left: 0; }
 }
+@media (max-width: 560px) { .floor__n { order: 1; } .floor__step { order: 2; margin-top: 0; } .floor__meta { order: 3; } .plate { order: 4; } }

@@ -2,7 +2,7 @@
 // walk, the matcher, the drawer and the request form respond.
 import { buildGrid, routeAt, dayStats, CAMPS, ROUTE, ROUTE_KM, H_MIN } from './terrain.js';
 import { TREKS, MONTHS_LONG, FITNESS, trekById, fmtM, fmtDate, highCamp, heightNotes } from './treks.js';
-import { score, suggest, whyEmpty, headline, DEFAULT_RULES } from './match.js';
+import { score, suggest, whyEmpty, headline, DEFAULT_RULES, NEW_TO_HEIGHT } from './match.js';
 import { initNav, initSwipeBack } from '../../../shared/nav/nav.js';
 import { initParts, initSlider, openSheet, toast, banner } from '../../../shared/parts/parts.js';
 
@@ -338,8 +338,7 @@ function rankWhy(r, prev, i) {
 function heightBlock(r, guide) {
   const t = r.trek;
   const alt = r.parts.find((p) => p.k === 'altitude');
-  const lines = [`Highest point ${fmtM(t.maxAlt)}, highest camp ${fmtM(highCamp(t))}. ${alt.why}`, ...r.notes];
-  if (!heightNotes(t, guide).some((n) => /^Night/.test(n))) lines.push(`Above 3,000 m, no night is more than ${fmtM(guide)} higher than the one before.`);
+  const lines = [`Highest point about ${fmtM(t.maxAlt)}, highest camp about ${fmtM(highCamp(t))}. ${alt.why}`, ...r.notes];
   return `<div class="verdict__height"><h4>Height</h4><ul>${lines.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>`;
 }
 // A typed value outside the range is said out loud instead of being swapped silently.
@@ -402,6 +401,7 @@ function renderMatch() {
   fitsEl.hidden = res.fits.length === 0;
   const nf = res.fits.length, no = res.outs.length;
   const firsts = res.fits.filter((r) => r.firstStep).length;
+  const sf = $('#match-safety'); if (sf) sf.hidden = a.highest >= NEW_TO_HEIGHT;
   sumEl.textContent = nf ? `${nf} of 6 fit ${month}, ${a.days} days${firsts ? `, ${firsts === nf ? 'as a first step with conditions' : firsts + ' as a first step'}` : ''}. ${no ? no + ' do not this time.' : 'None ruled out.'}` : `0 of 6 fit ${month}, ${a.days} days.`;
   $('#match-bar-text').textContent = nf ? `${nf} of 6 fit. Best: ${res.fits[0].trek.name}, ${res.fits[0].total}.` : '0 of 6 fit. The reason is in the ranking.';
 
@@ -421,7 +421,7 @@ function renderMatch() {
   // height notes inside each trek's detail follow the rule in force
   items.forEach((li, id) => {
     const ul = $('[data-height]', li), hn = heightNotes(trekById(id), ru.sleepGuide);
-    if (ul) ul.innerHTML = (hn.length ? hn : [`Above 3,000 m, no night on this route is more than ${fmtM(ru.sleepGuide)} higher than the one before.`]).map((n) => `<li>${esc(n)}</li>`).join('');
+    if (ul) ul.innerHTML = hn.map((n) => `<li>${esc(n)}</li>`).join('');
   });
 
   // empty state: say what blocks everything, and offer a change that has been tried and does give a result
@@ -460,7 +460,7 @@ if (matcher) {
   matcher.addEventListener('input', renderMatch);
   matcher.addEventListener('change', renderMatch);
   matcher.addEventListener('submit', (e) => e.preventDefault());
-  altSlider = initSlider($('#alt-slider'), { format: (n) => (n === 0 ? 'Sea level' : fmtM(n)), exactLabel: 'Highest you have ever been, in metres, exact value' });
+  altSlider = initSlider($('#alt-slider'), { format: (n) => (n === 0 ? 'Sea level' : fmtM(n)), exactLabel: 'Highest you have slept or walked, in metres, exact value' });
   const START = snapshot();
   applyAnswers(store.get('localStorage', 'matcher'));
   // Putting answers back wipes what the visitor entered, so it always comes with an undo.
@@ -622,7 +622,7 @@ if (form) {
     if (!lastAnswers || !lastResult) return '';
     const a = lastAnswers, r = [...lastResult.fits, ...lastResult.outs].find((x) => x.trek.id === id);
     const verdict = !r ? '' : r.no.length ? ` The matcher ruled ${r.trek.name} out: ${r.no.map((n) => n.text.slice(0, n.text.indexOf('. '))).join(', ').toLowerCase()}.` : r.firstStep ? ` ${r.trek.name} came up as a first step with conditions.` : ` ${r.trek.name} scored ${r.total} of 100.`;
-    return `${MONTHS_LONG[a.month - 1]}, ${a.days} days of leave, ${a.group === 1 ? 'one person' : a.group + ' people'}. Fitness: ${FITNESS[a.fitness - 1].toLowerCase()}. Highest so far: ${a.highest === 0 ? 'sea level' : fmtM(a.highest)}.${verdict}`;
+    return `${MONTHS_LONG[a.month - 1]}, ${a.days} days of leave, ${a.group === 1 ? 'one person' : a.group + ' people'}. Fitness: ${FITNESS[a.fitness - 1].toLowerCase()}. Highest slept or walked: ${a.highest === 0 ? 'sea level' : fmtM(a.highest)}.${verdict}`;
   };
   $('#r-context-x').addEventListener('click', () => { setContext(''); saveDraft(); el.name.focus(); });
 
@@ -767,6 +767,25 @@ if (navigator.vibrate) {
 }
 initParts();
 
+// The wordmark shares the wide bar with the kit's menu button and items. When they need its
+// space (large text, narrow window) it moves below the bar instead of printing over them.
+function placeMark() {
+  const root = document.documentElement, mark = $('.mast__mark'), navEl = $('[data-studio-nav]');
+  if (!mark || !navEl) return;
+  if (innerWidth < 768) { delete root.dataset.mastBelow; return; }
+  const burger = $('.sn-burger', navEl), first = $('[data-studio-nav] > ul a');
+  const b = burger ? burger.getBoundingClientRect() : { right: 0 }, f = first ? first.getBoundingClientRect() : { left: innerWidth };
+  const slot = parseFloat(getComputedStyle($('.mast')).paddingLeft) || 116;
+  const start = root.dataset.mastBelow === undefined ? mark.getBoundingClientRect().left : 116;
+  const crowded = b.right + 8 > start || start + mark.offsetWidth + 12 > f.left;
+  if (crowded) root.dataset.mastBelow = ''; else delete root.dataset.mastBelow;
+}
+addEventListener('resize', placeMark);
+addEventListener('load', placeMark);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeMark);
+requestAnimationFrame(placeMark);
+
+
 function goWalk(f) {
   walk.scrollIntoView({ block: 'start', behavior: 'instant' });
   if (mode3d) setF(f);
@@ -787,11 +806,13 @@ try {
   nav = initNav($('[data-studio-nav]'), {
     title: 'Hundred Ridges',
     actions: [
+      { label: 'Answer six questions', href: '#match' },
       { label: 'Request a place', href: '#request' },
-      { label: 'Find your trek', href: '#match' },
       { label: 'Stand on Hampta Pass', onSelect: () => goWalk(CAMPS.find((c) => c.name === 'Hampta Pass').f) },
     ],
-    shortcuts: { walk: campJumps, match: trekJumps.slice(0, 6) },
+    shortcuts: { walk: campJumps },
+    labels: { action: 'Find a trek' },
+    actionIcon: '<svg viewBox="0 0 24 24" aria-hidden="true" class="hr-act"><path d="M2 19l6-9 4 5 3-4 7 8"/><path d="M17 3v6"/><path d="M17 3h4l-1.5 1.75L21 6.5h-4"/></svg>',
     search: (q) => { const k = q.trim().toLowerCase(); return k ? index.filter((x) => (x.label + ' ' + (x.hint || '')).toLowerCase().includes(k)).slice(0, 8) : []; },
     drawer: [
       ...trekJumps,

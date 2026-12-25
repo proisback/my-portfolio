@@ -3,7 +3,10 @@
 // The section looks north, so east is on the right.
 
 export const EAVE_W = [624, 541.4];   // tip of the west verandah roof
+export const EAVE_W_LOW = [624, 558.4]; // underside of that tip: the edge low morning sun has to clear
 export const EAVE_E = [810, 373];     // tip of the east wing eave
+export const VER_TOP = 525;           // underside of the verandah roof at the west wall
+export const VER_FLOOR = 670;         // verandah floor at the west wall
 export const FLOOR_Y = 678;           // courtyard paving
 export const COURT = [625, 850];      // open paving, kerb face to the east wall: 4.5 m
 export const WALL_W = 550;            // face of the west wall, behind the verandah
@@ -27,16 +30,20 @@ export function sunState(t) {
   const L = 1000;
   // When the sun is lower than the roof pitch, the ridge on the sunward side
   // casts the shadow, not the eave.
-  let west = EAVE_W;
+  // Morning light travels west and has to pass under the verandah eave, so the
+  // underside of its tip is the edge that counts. Afternoon light comes over it.
+  let west = dx < 0 ? EAVE_W_LOW : EAVE_W;
   let east = EAVE_E;
   if (Math.asin(dy) < ROOF_PITCH) {
     if (dx < 0) east = RIDGE_E; else west = RIDGE_W;
   }
-  const beam = [
+  // No light gets in at all while the sunward roof's shadow reaches past the other edge.
+  const open = (east[0] - west[0]) * dy - (east[1] - west[1]) * dx > 0;
+  const beam = open ? [
     west, east,
     [east[0] + dx * L, east[1] + dy * L],
     [west[0] + dx * L, west[1] + dy * L],
-  ];
+  ] : [[0, 0], [0, 0], [0, 0]];
   const pos = [717 + SUN_RX * Math.cos(phi), 440 - SUN_RY * Math.sin(phi)];
   // A second, closer path for the phone close-up, so the sun mark stays in frame.
   const near = [NEAR[0] + NEAR[2] * Math.cos(phi), NEAR[1] - NEAR[3] * Math.sin(phi)];
@@ -44,15 +51,23 @@ export function sunState(t) {
   const xb = east[0] + ((FLOOR_Y - east[1]) * dx) / dy;
   const x0 = Math.max(COURT[0], Math.min(xa, xb));
   const x1 = Math.min(COURT[1], Math.max(xa, xb));
-  const lit = Math.max(0, x1 - x0);
+  const lit = open ? Math.max(0, x1 - x0) : 0;
   // Afternoon: the same band of light also climbs the east wall, which has no verandah.
   let wall = 0;
-  if (dx > 0.02) {
+  if (open && dx > 0.02) {
     const ya = west[1] + ((WALL_E[0] - west[0]) * dy) / dx;
     const yb = east[1] + ((WALL_E[0] - east[0]) * dy) / dx;
     wall = Math.max(0, Math.min(FLOOR_Y, Math.max(ya, yb)) - Math.max(WALL_E[1], Math.min(ya, yb)));
   }
-  return { beam, pos, near, dir: [dx, dy], wallMetres: wall / UNIT, lit: lit > 0 ? [x0, x1] : null, litMetres: lit / UNIT, altitude: Math.round((Math.asin(dy) * 180) / Math.PI) };
+  // Mid-morning: a strip of the same light slips under the verandah eave and
+  // reaches the foot of the west wall, where the doorway is.
+  let westWall = 0;
+  if (open && dx < -0.02) {
+    const ya = west[1] + ((WALL_W - west[0]) * dy) / dx;
+    const yb = east[1] + ((WALL_W - east[0]) * dy) / dx;
+    westWall = Math.max(0, Math.min(VER_FLOOR, Math.max(ya, yb)) - Math.max(VER_TOP, Math.min(ya, yb)));
+  }
+  return { beam, pos, near, dir: [dx, dy], westMetres: westWall / UNIT, wallMetres: wall / UNIT, lit: lit > 0 ? [x0, x1] : null, litMetres: lit / UNIT, altitude: Math.round((Math.asin(dy) * 180) / Math.PI) };
 }
 
 export function clock(t) {
@@ -67,3 +82,14 @@ export const pts = (poly) => poly.map((p) => p[0].toFixed(1) + ',' + p[1].toFixe
 export const parseClock = (v) => { const m = /^(\d{1,2}):(\d{2})/.exec(v || ''); return m ? Number(m[1]) + Number(m[2]) / 60 : NaN; };
 // The short ray drawn from the sun mark, at the angle of the light.
 export const rayPath = (d) => `M${(d[0] * 36).toFixed(1)} ${(d[1] * 36).toFixed(1)}L${(d[0] * 96).toFixed(1)} ${(d[1] * 96).toFixed(1)}`;
+
+// When, over the whole day, direct sun reaches the west wall behind the verandah.
+// The caption is written from this, so it cannot disagree with the drawing.
+export function westWindow() {
+  let from = null, to = null, max = 0;
+  for (let m = T_MIN * 60; m <= T_MAX * 60; m++) {
+    const w = sunState(m / 60).westMetres;
+    if (w > 0.03) { if (from === null) from = m / 60; to = m / 60; max = Math.max(max, w); }
+  }
+  return from === null ? null : { from, to, max };
+}

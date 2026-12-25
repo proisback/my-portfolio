@@ -334,7 +334,7 @@ export function sectionSVG() {
   const k = 2.9;                 // px per metre
   const base = 292, x0 = 58, w = 64, px = 40, pw = 100;
   const y = (h) => r1(base - h * k);
-  const out = [`<svg class="section" viewBox="0 0 250 310" role="img" aria-label="Section through the tower. ${m(PODIUM_M)} metre podium, ${FLOORS} floors at ${m(FLOOR_HEIGHT_M)} metres each, ${m(roof)} metres to the roof slab. Floors 1 to ${CAST_TO} are cast.">`];
+  const out = [`<svg class="section" viewBox="0 0 272 310" role="img" aria-label="Section through the tower. ${m(PODIUM_M)} metre podium, ${FLOORS} floors at ${m(FLOOR_HEIGHT_M)} metres each, ${m(roof)} metres to the roof slab. Floors 1 to ${CAST_TO} are cast.">`];
   out.push(`<rect class="sec-cast" x="${px}" y="${y(PODIUM_M)}" width="${pw}" height="${r1(PODIUM_M * k)}"/>`);
   out.push(`<rect class="sec-cast" x="${x0}" y="${y(cast)}" width="${w}" height="${r1((cast - PODIUM_M) * k)}"/>`);
   out.push(`<rect class="sec-todo" x="${x0}" y="${y(roof)}" width="${w}" height="${r1((roof - cast) * k)}"/>`);
@@ -343,7 +343,7 @@ export function sectionSVG() {
     out.push(`<line class="${f <= CAST_TO ? 'sec-slab' : 'sec-slab sec-slab--todo'}" x1="${x0}" y1="${fy}" x2="${x0 + w}" y2="${fy}"/>`);
     if (f % 5 === 0 || f === 1 || f === FLOORS) out.push(`<text class="sec-n" x="${x0 - 5}" y="${r1(fy + FLOOR_HEIGHT_M * k / 2 + 2.5)}">${f}</text>`);
   }
-  out.push(`<line class="sec-ground" x1="8" y1="${base}" x2="242" y2="${base}"/>`);
+  out.push(`<line class="sec-ground" x1="8" y1="${base}" x2="264" y2="${base}"/>`);
   // dimension string on the right: podium, cast height, full height
   const dx = x0 + w + 34;
   const dim = (h0, h1, x, label) => {
@@ -352,7 +352,7 @@ export function sectionSVG() {
   };
   out.push(dim(0, PODIUM_M, dx - 20, `${m(PODIUM_M)} m`));
   out.push(dim(PODIUM_M, cast, dx - 20, `${m(cast - PODIUM_M)} m cast`));
-  out.push(dim(0, roof, dx + 40, `${m(roof)} m`));
+  out.push(dim(0, roof, dx + 62, `${m(roof)} m`));
   out.push(`<text class="sec-t" x="${x0 + w / 2}" y="${r1(y(roof) - 6)}" text-anchor="middle">Roof slab</text>`);
   out.push(`<text class="sec-t" x="${x0 + w / 2}" y="${base + 13}" text-anchor="middle">Road level</text>`);
   out.push('</svg>');

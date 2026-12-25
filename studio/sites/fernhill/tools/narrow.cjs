@@ -6,10 +6,13 @@ const wide = () => { const vw = document.documentElement.clientWidth; const out 
 (async () => {
   let fail = 0;
   const b = await chromium.launch();
-  for (const w of [320, 360]) {
-    const ctx = await b.newContext({ viewport: { width: w, height: 640 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }); const p = await ctx.newPage(); await p.goto(URL, { waitUntil: 'networkidle' }); await p.waitForSelector('html[data-planner="ready"]');
+  for (const w of [320, 360, 1440]) {
+    const ctx = await b.newContext(w > 1000 ? { viewport: { width: w, height: 900 } } : { viewport: { width: w, height: 640 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }); const p = await ctx.newPage(); await p.goto(URL, { waitUntil: 'networkidle' }); await p.waitForSelector('html[data-planner="ready"]');
     await p.evaluate(() => document.querySelectorAll('#planner-form details').forEach((d) => { d.open = true; }));
     for (const [id, v] of [['f-amount', '2000'], ['f-years', '40'], ['f-ret', '18'], ['f-band', '5'], ['f-infl', '15'], ['f-step', '20']]) await p.fill('#' + id, v);
+    const struck = await p.evaluate(() => { const g = document.querySelector('#planner-plot .c-goal'); if (!g) return -1; const gy = g.getBoundingClientRect().top; return [...document.querySelectorAll('#planner-plot .c-axis-text')].filter((t) => { const r = t.getBoundingClientRect(); return gy > r.top - 2 && gy < r.bottom + 2; }).length; });
+    if (struck !== 0) fail += 1;
+    console.log(struck === 0 ? '  ok:' : '  FAIL:', `${w} wide: largest plan, no axis label is struck through by the goal line (${struck})`);
     const big = await p.evaluate(wide); const tbl = await p.evaluate(() => { const t = document.getElementById('fees-table'); const wrap = t.parentElement; return { table: Math.round(t.getBoundingClientRect().width), box: wrap.clientWidth, scrolls: wrap.scrollWidth > wrap.clientWidth + 1 }; });
     await p.fill('#f-amount', '300'); await p.fill('#f-years', '30'); await p.fill('#f-ret', '10'); await p.fill('#f-band', '2'); await p.fill('#f-infl', '6'); await p.fill('#f-step', '5');
     const thirty = await p.evaluate(wide); const t30 = await p.evaluate(() => { const t = document.getElementById('fees-table'); return { table: Math.round(t.getBoundingClientRect().width), box: t.parentElement.clientWidth }; });

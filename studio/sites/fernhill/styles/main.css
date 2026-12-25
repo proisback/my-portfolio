@@ -1299,6 +1299,8 @@ html[data-planner='failed'] #planner-form { opacity: 0.45; }
 .stepper { max-width: 100%; }
 .stepper__box { flex: 0 1 8.25rem; min-width: 3.5rem; }
 .readout, .goal__name, .field__label { overflow-wrap: anywhere; }
+.facts dt, .facts dd, .term { overflow-wrap: anywhere; }
+@media (max-width: 18rem) { .facts { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- the smallest phones ---------- */
 

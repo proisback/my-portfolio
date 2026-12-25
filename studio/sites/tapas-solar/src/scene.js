@@ -85,7 +85,7 @@ export function createScene(canvas, { lite = false } = {}) {
   }
 
   // Building body and roof slab (roof surface is y = 0).
-  box(16, 9, 10, 0, -4.5, 0, mat.wall);
+  box(16, 8.9, 10, 0, -4.55, 0, mat.wall); // top just under the slab, so the two never share a surface
   box(16.3, 0.25, 10.3, 0, -0.125, 0, mat.concrete);
   // Parapet
   const ph = 0.95, pt = 0.24;

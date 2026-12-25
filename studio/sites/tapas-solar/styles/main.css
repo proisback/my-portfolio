@@ -132,7 +132,7 @@ h3 { font: 600 var(--t-md)/1.3 var(--f-body); }
 .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: var(--line) solid var(--graphite); }
 .segmented label { position: relative; display: block; cursor: pointer; }
 .segmented label + label { border-left: var(--line) solid var(--graphite); }
-.segmented input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.segmented input { position: absolute; inset: 0; z-index: 1; opacity: 0; margin: 0; cursor: pointer; }
 .segmented span { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: var(--s-2) var(--s-3); text-align: center; font-size: var(--t-sm); font-weight: 500; line-height: 1.25; }
 .segmented label:hover span { background: var(--concrete-deep); }
 .segmented input:checked + span { background: var(--graphite); color: var(--on-dark); }
@@ -642,10 +642,8 @@ html:not(.js) .scrub-status { display: none; }
 }
 @media (min-width: 768px) { :root { --bar: 60px; } }
 /* The one primary action in the bar carries the signal colour. */
-.sn-action { --sn-acc: var(--signal); --sn-on: var(--graphite); }
+:root { --nav-action-bg: var(--signal); --nav-action-ink: var(--graphite); }
 @media (max-width: 767px) {
-  /* Six items share a phone-wide bar: mono capitals do not fit at a readable size. */
-  :root { --nav-font: var(--f-body); --nav-label-case: none; --nav-label-track: 0; --nav-label-size: 0.6875rem; }
   html { scroll-padding-top: 64px; }
   .js .titleblock { padding-left: 52px; }
   .js .brand-mark { display: none; }
@@ -653,8 +651,11 @@ html:not(.js) .scrub-status { display: none; }
 .page { min-height: 100vh; }
 
 /* Pressed states for controls that only had hover. */
-.segmented label:active span, .link-btn:active, .drawer summary:active .drawer-title, .yeartable summary:active { opacity: 0.72; }
+.link-btn:active, .drawer summary:active .drawer-title, .yeartable summary:active { opacity: 0.72; }
 .step:active { background: var(--graphite); color: var(--on-dark); }
+/* Pressed segment: an inset rule. No opacity here: a fade lifts the text above
+   the invisible radio and the browser then drops the click. */
+.segmented label:active span { box-shadow: inset 0 0 0 2px var(--graphite); }
 a:active { text-decoration-thickness: 2px; opacity: 0.8; }
 
 /* Tooltips in running text and table heads */
@@ -805,19 +806,9 @@ body:not([data-est='ok']) .sheet-result dd { color: var(--on-dark-muted); }
   .hero-head { gap: var(--s-4); padding-bottom: var(--s-5); }
   .hero-head .lede { font-size: var(--t-base); max-width: 62ch; }
 }
-/* Local fit for the nav kit's wide bar. With a menu button, five labelled
-   items, a search field and an action it needs about 1,100 px; below that the
-   items slid under the menu button. Narrower bars drop the icons first, then
-   the two button captions (their names stay for screen readers). */
-@media (min-width: 768px) and (max-width: 1279px) {
-  .sn-title { display: none; }
-  [data-studio-nav] > ul > li > a > svg { display: none; }
-  [data-studio-nav] > ul :is(a, .sn-tool) { padding: 0 10px; }
-}
-@media (min-width: 768px) and (max-width: 959px) {
-  :root { --nav-font: var(--f-body); --nav-label-case: none; --nav-label-track: 0; --nav-label-size: 0.75rem; }
-  [data-studio-nav][data-has-drawer] { --sn-bw: 48px; }
-  .sn-action > span, .sn-burger > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .sn-action { padding: 0 12px; }
-}
 .step, .btn, .segmented label, .link-btn { -webkit-tap-highlight-color: transparent; }
+
+/* Round 3 */
+@media (min-width: 960px) and (max-width: 1120px) { .stat-table--tight td, .stat-table--tight th { white-space: normal; width: auto; } }
+@media (max-width: 400px) { .assume td:last-child, .drawer-reset { padding-right: 32px; } }
+@media (max-width: 360px) { .strip-ok { grid-template-columns: 1fr 1fr; row-gap: var(--s-1); } .est-strip b, .est-strip small { overflow-wrap: anywhere; } }

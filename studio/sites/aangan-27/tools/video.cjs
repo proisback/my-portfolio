@@ -43,8 +43,8 @@ const TMP = path.join(__dirname, '.video');
     requestAnimationFrame(step);
   }), target);
   await wait(2000);                                   // the tower in afternoon light
-  await glide(['#plot', -300, 3200]); await wait(700);
-  await glide(['#floors', -372, 4600]); await wait(1200); // sunset, then the lights come on
+  await glide(['#plot', -260, 3200]); await wait(700);
+  await glide(['#floors', -321, 4600]); await wait(1200); // sunset, then the lights come on
   // lift floors with the scrubber
   await page.focus('#scrub');
   for (let i = 0; i < 4; i++) { await page.keyboard.press('ArrowUp'); await wait(480); }

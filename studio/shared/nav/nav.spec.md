@@ -1,6 +1,6 @@
 # Nav kit: test results
 
-Run on 25 December 2026 against `http://127.0.0.1:5180/shared/nav/demo.html` with Playwright (Chromium, headless). **177 of 177 scripted checks pass** (one full run of `nav.check.cjs`, which sits beside this file: `node shared/nav/nav.check.cjs` from `studio/`, or with `phone`, `desktop`, `other`, `fixes` or `wide` to run one group).
+Run on 25 December 2026 against `http://127.0.0.1:5180/shared/nav/demo.html` with Playwright (Chromium, headless). **201 of 201 scripted checks pass** (one full run of `nav.check.cjs`, which sits beside this file: `node shared/nav/nav.check.cjs` from `studio/`, or with `phone`, `desktop`, `other`, `fixes`, `wide` or `edge` to run one group).
 
 ## How it was tested
 
@@ -240,6 +240,10 @@ The demo's own short labels pass at every width too (step 0 from 1,024 px in all
 
 Also pass: `--nav-action-bg` and `--nav-action-ink` recolour the action button only, and leaving them unset changes nothing.
 
+### Attached bar stays inside the viewport
+
+1024, 1280, 1440 and 1920 px, three themes, with and without reduced motion: 24 rows, all pass. Each asserts `document.documentElement.scrollWidth === clientWidth`, that a sideways scroll nudge leaves `scrollX` at 0, that the bar's box runs from x 0 to the viewport width and from y 0 to 61, and that its bottom hairline is still 1 px.
+
 ## What these results do not cover
 
 - **Chromium only.** Nothing here ran in Safari or Firefox, and nothing ran on a physical phone. The backdrop blur, the safe-area insets and the on-screen keyboard offset (`visualViewport`) are written to the standard but were not seen on a real iPhone or Android device.
@@ -255,6 +259,7 @@ Also pass: `--nav-action-bg` and `--nav-action-ink` recolour the action button o
 
 - **The kit asked for a haptic tick before the visitor had touched the page** (found by the first site to use it). Chrome refuses that and writes an error to the console. The first round of checks missed it twice over: `vibrate` was replaced by a recorder, and Playwright's `page.evaluate` grants user activation. The tick now waits for `navigator.userActivation.hasBeenActive` (or, where that is missing, a trusted `pointerup` or `keydown`).
 - **The wide bar's items slid under the menu button between 768 and about 1,180 px** (found by two sites; up to 362 px of overlap in the demo). The wide bar now measures itself and steps down as described in the README. It also re-fits when its items change size, so a late font or a theme switch cannot bring the overlap back.
+- **The attached wide bar sat 1 px outside the viewport on the left, right and top** (`inset: -1px`, to push three of its four borders off screen). A verifier measured a 1 px sideways page scroll from it on one site under reduced motion. In headless Chromium here the page did not scroll, on the demo or on that site, with or without reduced motion (`scrollWidth` equalled `clientWidth` and `scrollX` stayed 0), so the scroll itself is **not reproduced**; the overhang was real (bar from x -1 to width + 1). The bar now sits at inset 0 with only a bottom border when attached, and keeps all four borders when floated with `--nav-inset`. Before and after screenshots at 1280 px in three themes, attached and floating, are pixel-identical apart from a few corner pixels differing by 1 in 255.
 - **Five labels were cut at 320 to 375 px** (same source). The bar now measures its labels and steps down as described in the README.
 
 ## Honest status

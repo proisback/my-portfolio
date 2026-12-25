@@ -21,9 +21,10 @@ export function packingList({ trek, dep, month, group, name }) {
   L.push(`${trek.name}, ${fmtDate(dep)}`);
   L.push(`For ${name}${group > 1 ? ` and ${group - 1} more` : ''}. Meet at ${trek.meet}.`);
   L.push('');
-  L.push(`Highest point ${fmtM(trek.maxAlt)}. Highest camp ${fmtM(highCamp(trek))}.`);
+  L.push(`Highest point about ${fmtM(trek.maxAlt)}. Highest camp about ${fmtM(highCamp(trek))}.`);
   L.push(`Nights at the high camp in ${MONTHS_LONG[month - 1]}: about ${low} C.`);
-  L.push(`${trek.days.length} days, ${walkKm(trek)} km on foot. Longest day ${Math.max(...trek.days.map((d) => d.km))} km.`);
+  L.push(`${trek.days.length} days, about ${walkKm(trek)} km on foot. Longest day about ${Math.max(...trek.days.map((d) => d.km))} km.`);
+  L.push('Distances and heights are approximate and illustrative. This list is not for navigation.');
   L.push('This list was written for that height and that month. It is a demo file from a fictional business.');
 
   h('Carry');

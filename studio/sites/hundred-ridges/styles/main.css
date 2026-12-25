@@ -649,3 +649,32 @@ h2 { font-size: var(--t-2xl); }
 /* the masthead strip overlaps the kit's menu button: only the mark itself takes clicks */
 .mast { pointer-events: none; }
 .mast__mark { pointer-events: auto; }
+
+/* round 3 */
+.newhigh { margin: var(--s-5) 0 var(--s-6); padding: var(--s-4) var(--s-5); border-left: 3px solid var(--rhodo); background: var(--snow-shade); }
+.newhigh h4 { margin: 0 0 var(--s-2); font-size: var(--t-sm); font-weight: 650; }
+.newhigh ul { margin: 0; padding-left: 1.1em; font-size: var(--t-sm); line-height: 1.5; }
+.newhigh li + li { margin-top: var(--s-1); }
+.newhigh__note { margin: var(--s-3) 0 0; font: 400 var(--t-xs)/1.4 var(--mono); color: var(--ink-soft); }
+.newhigh[hidden] { display: none; }
+.scrub__approx { font-size: var(--t-xs); color: var(--glacier-soft); }
+.sn-action .hr-act { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; }
+@media (max-width: 767px) {
+  /* the phone bar ends in this site's own action, named, not a bare plus */
+  .sn-action { flex-direction: column; gap: 3px; }
+  .sn-action > span { position: static; width: auto; max-width: 3.3rem; height: auto; overflow: visible; clip-path: none; white-space: normal; text-align: center; font-size: 0.625rem; font-weight: 650; line-height: 1; }
+  .sn-action svg { width: 20px; height: 20px; }
+}
+#results-h, #confirm-h, .confirm h3 { scroll-margin-top: calc(var(--nav-h, 60px) + var(--s-5)); }
+
+/* large text: nothing clips, things wrap */
+fieldset.q, .q, .matcher, .how dl > div, .how dd, .how dt { min-width: 0; }
+.how dl > div { grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); }
+.how dd, .hero h1, .walk__intro h2, #match-h, .mast__mark { overflow-wrap: anywhere; }
+.scrub__readout { flex-wrap: wrap; row-gap: var(--s-1); max-width: 100%; }
+.mast { max-width: 100%; box-sizing: border-box; }
+.mast__mark { flex-wrap: wrap; row-gap: 0; }
+/* the wordmark drops below the bar whenever the bar has no room for it (set by a measurement in main.js) */
+@media (min-width: 768px) {
+  :root[data-mast-below] .mast { top: 0; height: auto; padding: var(--s-4) var(--gutter); z-index: 5; }
+}

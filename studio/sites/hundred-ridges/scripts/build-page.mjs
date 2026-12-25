@@ -5,7 +5,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildGrid, findPeaks, ROUTE, ROUTE_KM, CAMPS, dayStats } from '../src/terrain.js';
+import { buildGrid, findPeaks, ROUTE, ROUTE_KM, ROUTE_DRAWN_KM, CAMPS, dayStats } from '../src/terrain.js';
+import { NEW_TO_HEIGHT } from '../src/match.js';
 import { TREKS, MONTHS, fmtDate, walkKm, heightNotes, highCamp } from '../src/treks.js';
 import { listRuns } from '../src/match.js';
 
@@ -184,7 +185,20 @@ for (const t of TREKS) {
   for (const d of t.days) { top = Math.max(top, prev + d.up, d.camp); prev = d.camp; }
   if (top !== t.maxAlt) throw new Error(`${t.id}: highest point stated ${t.maxAlt} m, day rows reach ${top} m`);
 }
-if (Math.abs(ROUTE_KM - walkKm(TREKS.find((t) => t.id === 'hampta'))) > 0.75) throw new Error('Hampta: drawn route and day table disagree on distance');
+if (ROUTE_KM !== walkKm(TREKS.find((t) => t.id === 'hampta'))) throw new Error('Hampta: the scrubber ends at ' + ROUTE_KM + ' km but the day rows add up to ' + walkKm(TREKS.find((t) => t.id === 'hampta')));
+if (Math.abs(ROUTE_DRAWN_KM - ROUTE_KM) > 0.75) throw new Error('Hampta: drawn route and day table disagree on distance');
+hs.forEach((d, i) => { if (Math.abs(d.drawn - d.km) > 1.25) throw new Error(`Hampta day ${i + 1}: drawn ${d.drawn.toFixed(1)} km, stated ${d.km} km`); });
+// Sleeping height: recompute each trek's largest rise straight from the rows and compare with what the page will say.
+for (const t of TREKS) {
+  let max = 0, at = 0;
+  for (let i = 1; i < t.days.length; i++) { const g = t.days[i].camp - t.days[i - 1].camp; if (t.days[i].camp > 3000 && g > max) { max = g; at = i + 1; } }
+  const notes = heightNotes(t);
+  const said = notes.join(' ');
+  if (max > 0 && !said.includes(`${num(max)} m, on night ${at}`)) throw new Error(`${t.name}: largest sleeping rise is ${max} m on night ${at}, and the page does not say so`);
+  if (max > 500 && !notes.some((n) => n.startsWith(`Night ${at}, at`) && n.includes(`${num(max)} m higher`))) throw new Error(`${t.name}: night ${at} rises ${max} m and has no note`);
+  if (max <= 500 && notes.some((n) => n.startsWith('Night '))) throw new Error(`${t.name}: a night is flagged that the rows do not show`);
+  for (let i = 1; i < t.days.length; i++) { const g = t.days[i].camp - t.days[i - 1].camp; if (t.days[i].camp > 3000 && g > 500 && !notes.some((n) => n.startsWith(`Night ${i + 1}, at`))) throw new Error(`${t.name}: night ${i + 1} rises ${g} m and is not named`); }
+}
 
 /* ---------- six profiles on one height scale ---------- */
 const C_LO = 1500, C_HI = 5000;
@@ -213,7 +227,7 @@ const overCount = NUMW[TREKS.filter((t) => heightNotes(t).some((n) => /^Night/.t
 
 const trekItems = TREKS.map((t) => {
   const hn = heightNotes(t);
-  const heightList = hn.length ? hn.map((n) => `<li>${n}</li>`).join('') : '<li>Above 3,000 m, no night on this route is more than 500 m higher than the one before.</li>';
+  const heightList = hn.map((n) => `<li>${n}</li>`).join('');
   const rows = t.days.map((d, i) => `<tr><th scope="row">${i + 1}</th><td><strong>${d.to}</strong><span>${d.note}</span></td><td>${d.km || 'road'}</td><td>${d.up ? '+' + num(d.up) : '0'}</td><td>${num(d.camp)}</td></tr>`).join('\n                  ');
   const deps = t.departures.map(([d, left]) => `<li><span class="dep__date"><span class="dep__long">${fmtDate(d)}</span><span class="dep__short" aria-hidden="true">${fmtDate(d).replace(/^(\d+ \w{3})\w* (\d{4})$/, '$1')}</span></span><span class="dep__left">${left} of 10 places left</span><a class="dep__go" href="#request" data-request="${t.id}" data-dep="${d}">Request<span class="vh"> a place on ${t.name}, ${fmtDate(d)}</span></a></li>`).join('\n                  ');
   return `<li class="trek" data-trek="${t.id}">
@@ -226,7 +240,7 @@ const trekItems = TREKS.map((t) => {
             <p class="trek__line">${t.line}</p>
             <dl class="trek__facts">
               <div><dt>On the trek</dt><dd>${t.days.length} days</dd></div>
-              <div><dt>Highest point</dt><dd>${num(t.maxAlt)} m</dd></div>
+              <div><dt>Highest point</dt><dd>about ${num(t.maxAlt)} m</dd></div>
               <div><dt>Grade</dt><dd>${t.gradeName}</dd></div>
               <div><dt>On foot</dt><dd>about ${kmf(walkKm(t))} km</dd></div>
               <div><dt>Runs</dt><dd>${listRuns(t.season)}</dd></div>
@@ -271,9 +285,12 @@ const fill = {
   contoursMinor: minor, contoursIndex: index, gridLines, routeD, campsSvg, peaksSvg,
   profLine, profArea, profCamps, dayTicks, dayRows, trekItems, options, monthCells, cmpCols, overCount,
   routeKm: kmf(walkKm(TREKS.find((t) => t.id === 'hampta'))),
+  newToHeight: num(NEW_TO_HEIGHT) + ' m',
+  gentlest: [...TREKS].sort((x, y) => x.grade - y.grade || x.maxAlt - y.maxAlt)[0].name,
 };
 let html = readFileSync(join(here, 'page.tpl'), 'utf8');
 html = html.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in fill)) throw new Error('missing ' + k); return String(fill[k]); });
 if (/\u2014/.test(html)) throw new Error('em-dash in page');
+if (/no night (on this route )?is more than/i.test(html)) throw new Error('a blanket sleeping-height sentence is back in the page');
 writeFileSync(join(here, '..', 'index.html'), html);
 console.log('index.html', (html.length / 1024).toFixed(1) + ' KB', 'minor', (minor.length / 1024).toFixed(1), 'index', (index.length / 1024).toFixed(1), 'peaks', peaks.length);

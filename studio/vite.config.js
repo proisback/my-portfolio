@@ -21,6 +21,8 @@ function inputs() {
   const only = process.env.STUDIO_ONLY;
   const input = {};
   if (!only && existsSync(resolve(root, 'index.html'))) input.index = resolve(root, 'index.html');
+  // The owner's index of everything in this project (not linked from the showcase).
+  if (!only && existsSync(resolve(root, 'hub/index.html'))) input.hub = resolve(root, 'hub/index.html');
   const sites = resolve(root, 'sites');
   if (!existsSync(sites)) return input;
   for (const slug of readdirSync(sites)) {

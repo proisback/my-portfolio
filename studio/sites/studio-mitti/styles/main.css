@@ -124,9 +124,9 @@ p { text-wrap: pretty; }
 }
 .section .h { stroke: none; opacity: var(--f, 1); }
 .section .n { opacity: var(--n, 1); }
-.section text { font: 400 21px var(--font-mono); fill: currentColor; stroke: none; }
-.section .room { font-weight: 500; font-size: 22px; letter-spacing: 0.05em; }
-.section .ttl { font: 600 24px var(--font-display); letter-spacing: -0.012em; }
+.section text { font: 400 var(--tx, 21px) var(--font-mono); fill: currentColor; stroke: none; }
+.section .room { font-weight: 500; font-size: calc(var(--tx, 21px) * 1.05); letter-spacing: 0.05em; }
+.section .ttl { font: 600 calc(var(--tx, 21px) * 1.14) var(--font-display); letter-spacing: -0.012em; }
 .section .lead { stroke-width: 0.75px; font-size: inherit; line-height: inherit; }
 .section .dot, .section .tri, .section .bar path:first-child { fill: currentColor; stroke: none; }
 .section .tick { stroke-width: 1.7px; }
@@ -293,7 +293,8 @@ input[type='range']:focus-visible { outline: var(--focus); outline-offset: 0; }
 .plan .pl-dot, .plan .pl-fillink { fill: var(--ink); stroke: none; }
 .plan .pl-court { stroke: none; opacity: 0.7; }
 .plan text { font: 400 6px var(--font-mono); fill: var(--ink); }
-.plan .pl-label { font-size: 5.6px; letter-spacing: 0.04em; paint-order: stroke; stroke: var(--plaster); stroke-width: 2.5px; }
+.plan--large text { font-size: var(--pl-f, 6px); }
+.plan .pl-label { font-size: var(--pl-f, 5.6px); letter-spacing: 0.04em; paint-order: stroke; stroke: var(--plaster); stroke-width: 2.5px; }
 .plan .pl-north circle, .plan .pl-north path:not(.pl-fillink), .plan .pl-bar path:not(.pl-fillink) { stroke-width: 0.7px; }
 .plan--thumb .pl-inner { stroke-width: 2.4px; }
 .plan--thumb .pl-outer { stroke-width: 6px; }
@@ -677,7 +678,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: var
   .stage { position: static; height: auto; }
   .has-brief .mast, .has-brief .foot, .has-brief .sheet:not(.enq), .has-brief .enq__intro, .has-brief #brief-form, .has-brief .brief__actions, .has-brief .sheet__bar, .has-brief .sheet::before { display: none !important; }
   .has-brief .sheet, .has-brief .enq__grid { display: block; padding: 0; border: 0; }
-  .has-brief .brief__sheet { background: #fff; display: flex; flex-direction: column; gap: 5mm; height: 262mm; overflow: hidden; border-width: 1.5pt; padding: 9mm; animation: none; }
+  .has-brief .brief__sheet { background: #fff; display: flex; flex-direction: column; gap: 5mm; min-height: 262mm; overflow: visible; border-width: 1.5pt; padding: 9mm; animation: none; }
   .has-brief .titleblock--brief { margin-top: auto; }
   .has-brief .brief__stamp { align-self: flex-start; }
   .has-brief .brief__title { font-size: 24pt; }
@@ -706,3 +707,22 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: var
 .seg__opt span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .area { grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); }
 .stepper__ticks { grid-template-columns: repeat(3, minmax(0, 1fr)); overflow-wrap: anywhere; }
+
+/* Round 3 */
+/* phones: the drawing is pinned below the top bar, not under it */
+@media (max-width: 599px), (max-width: 767px) and (min-height: 521px) { .scrolly > .stage { top: 52px; } }
+@media (min-width: 768px) and (max-width: 899px) and (min-height: 521px) { .scrolly > .stage { top: 60px; } }
+@media (prefers-reduced-motion: reduce) and (max-width: 899px) { .section--main .n { display: none; } }
+/* the bar's main action: this site's own icon and a short label, not a bare plus */
+.sn-action svg { rotate: none !important; }
+.sn-action > span i { font-style: normal; }
+@media (max-width: 767px) {
+  .sn-action.sn-action { flex-direction: column; gap: 3px; }
+  .sn-action > span { position: static; width: auto; height: auto; clip: auto; clip-path: none; overflow: visible; margin: 0; font: 500 0.6875rem/1 var(--font-mono); }
+  .sn-action > span i { display: none; }
+}
+@media print {
+  /* a long brief runs on to a second page whole, with its title block, instead of being cut */
+  .has-brief .titleblock--brief { break-inside: avoid; }
+  .has-brief .brief__list > div { break-inside: avoid; }
+}

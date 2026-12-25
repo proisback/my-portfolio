@@ -96,6 +96,11 @@ function near(text, expected, label) {
   const pctStep = (step - simulate({ monthly: 25000, years: 30, ret: 0.09, stepUp: 0.08 })) / f30;
   ok(prose.includes('takes about ₹25 lakh of today’s rupees') && Math.round(feeStep / 1e5) === 25, `our fee takes ${(feeStep / 1e5).toFixed(1)} lakh from the green line, today's rupees`);
   ok(prose.includes('a 1% cost would take about ₹27 lakh') && Math.round(pctStep / 1e5) === 27, `a 1% cost would take ${(pctStep / 1e5).toFixed(1)} lakh`);
+  // Round 3: the level point quoted in passage 6 is filled by the page from its own fee function.
+  const essayLevel = 25000 * feeStep / pctStep;
+  const levelShown = (await page.textContent('.essay__body [data-out="essay-level"]')).trim();
+  ok(levelShown === `₹${(Math.round(essayLevel / 1000) * 1000).toLocaleString('en-IN')}` && prose.includes(`Below about ${levelShown} a month on this path`) && !prose.includes('investing less than this'),
+    `passage 6 quotes the level point from the page's own function: ${levelShown} (independent: ${Math.round(essayLevel).toLocaleString('en-IN')})`);
 
   console.log('== cases 2 to 4: planner and fee table for each goal');
   const goals = [['retirement', 300, 25, 0.06], ['education', 40, 14, 0.09], ['home', 150, 8, 0.06]];
@@ -145,6 +150,33 @@ function near(text, expected, label) {
   near(await out('pct-taken'), clean - reduced, 'essay saver: a 1% cost takes');
   near(await out('flat-taken'), fT, 'essay saver: the flat fee takes');
   ok((await out('fees-verdict')).includes('dearer way'), `essay saver: page says the flat fee is the dearer way (by ${((fT - (clean - reduced)) / 1e5).toFixed(1)} lakh)`);
+
+  console.log('== case 6: the tie band (0.1% of the ending amount)');
+  // Walk the default retirement plan across its level point, one lakh at a time, and check
+  // which side the page names against the independent sums.
+  await page.fill('#f-step', '5');
+  await page.fill('#f-infl', '6');
+  const TIE_BAND = 0.001;
+  const fT6 = flatTaken({ fee: 45000, rise: 0.06, years: 30, ret: 0.10 });
+  const seen = { flat: 0, pct: 0, level: 0 };
+  let wrong = 0; let tieText = true; let tieRed = 0; let waitText = 0;
+  for (let lakh = 120; lakh <= 180; lakh += 1) {
+    await page.fill('#f-amount', String(lakh));
+    const m = parse(await page.textContent('.output [data-out="monthly"]')).value;
+    const c = simulate({ monthly: m, years: 30, ret: 0.10, stepUp: 0.05 });
+    const r = simulate({ monthly: m, years: 30, ret: 0.09, stepUp: 0.05 });
+    const d = c - r - fT6;
+    const want = Math.abs(d) <= c * TIE_BAND ? 'level' : d > 0 ? 'flat' : 'pct';
+    const got = await page.evaluate(() => { const v = document.querySelector('.fees [data-out="fees-verdict"]'); return { side: v.dataset.side, text: v.textContent, red: document.querySelectorAll('[data-out="pct-taken"].is-dearer, [data-out="flat-taken"].is-dearer').length }; });
+    seen[got.side] += 1;
+    if (got.side !== want) { wrong += 1; console.log(`    ${lakh} lakh: page says ${got.side}, independent sums say ${want}`); }
+    if (got.side === 'level') { tieText = tieText && got.text.includes('about the same either way') && !got.text.includes('dearer'); tieRed += got.red; }
+    if (/\bwait\b/i.test(got.text)) waitText += 1;
+    if (got.side === 'pct' && !got.text.endsWith('For this goal alone, you do not need us yet.')) wrong += 1;
+  }
+  ok(wrong === 0, `61 plans from 120 to 180 lakh: the side named matches the independent sums every time (${seen.pct} percentage cheaper, ${seen.level} about the same, ${seen.flat} flat fee cheaper)`);
+  ok(seen.level >= 1 && tieText && tieRed === 0, `inside the band the verdict reads "about the same either way", never "dearer", and neither figure is red (${seen.level} plans)`);
+  ok(waitText === 0, 'no verdict tells the reader to wait');
 
   await browser.close();
   console.log(`\n${passed} arithmetic checks passed, exit code ${process.exitCode || 0}`);

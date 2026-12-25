@@ -126,7 +126,10 @@ export function initEstimator() {
       out('f-range').textContent = `${RUPEE}${inrWords(e.low)} to ${RUPEE}${inrWords(e.high)}`;
       out('f-months').textContent = `${e.months[0]} to ${e.months[1]} months`;
       const sum = Math.round(e.splitSum * 10) / 10;
-      if (Math.abs(sum - 100) > 0.05) {
+      if (sum === 0) {
+        splitNote.textContent = 'Every share is 0, so there is nothing to divide. Give at least one share a value.';
+        splitNote.hidden = false;
+      } else if (Math.abs(sum - 100) > 0.05) {
         splitNote.textContent = `The ${TYPES[input.type].toLowerCase()} shares add up to ${sum}%. The bar scales them to 100%.`;
         splitNote.hidden = false;
       } else {

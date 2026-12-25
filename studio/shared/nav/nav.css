@@ -265,13 +265,16 @@ html.sn-pushed { overflow-x: hidden; touch-action: pan-y; }
   :root:has([data-studio-nav]) { scroll-padding-top: calc(72px + var(--nav-inset)); }
   [data-studio-nav] {
     --sn-sw: 0px; --sn-bw: 0px; --sn-s: 0px; display: block; height: calc(60px + var(--nav-inset));
+    /* an attached bar (inset 0) has only a bottom hairline and stays inside the viewport; a floating one has all four */
+    --sn-bd: min(1px, var(--nav-inset) * 99);
   }
   /* Compact on scroll: the bar slides 12px up under the edge and its contents re-centre (attached bars only) */
   [data-studio-nav][data-slim] { --sn-s: calc(12px - min(12px, var(--nav-inset) * 99)); }
   [data-studio-nav][data-has-search] { --sn-sw: calc(clamp(150px, 17vw, 240px) + 12px); }
   [data-studio-nav][data-has-drawer] { --sn-bw: 92px; }
   [data-studio-nav] > ul, [data-studio-nav][data-has-action] > ul {
-    inset: calc(var(--nav-inset) - 1px) calc(var(--nav-inset) - 1px) auto; height: 62px;
+    inset: calc(var(--nav-inset) - var(--sn-bd)) calc(var(--nav-inset) - var(--sn-bd)) auto; height: calc(61px + var(--sn-bd));
+    border-width: var(--sn-bd) var(--sn-bd) 1px;
     align-items: center; justify-content: flex-end; gap: 4px;
     padding: 0 calc(16px + var(--sn-aw, 0px) + var(--sn-sw)) 0 calc(16px + var(--sn-bw));
     border-radius: min(var(--nav-radius), calc(var(--nav-inset) * 99)); box-shadow: var(--nav-wide-shadow);

@@ -93,6 +93,8 @@ function render() {
   if (ok && result.large) flags.push('Above 500 kW the connection, approvals and pricing change. Treat this as a rough order of size and call us for a proper study.');
   if (ok && result.subsidyCapped) flags.push('The subsidy entered is more than the system cost, so it has been capped at the cost.');
   if (ok && result.payback === null) flags.push('With these numbers the system does not pay back within 25 years. Check the energy charge, the credit and the cost per kW in the assumptions.');
+  if (ok && result.saving1 < 0) flags.push('With these numbers the system costs more to keep than it takes off the bill in year one, so the headline is a net cost.');
+  if (ok && result.payback !== null && result.rows.some((r) => r.year > result.payback && r.cumulative < 0)) flags.push('The inverter replacement in year 12 takes the balance below zero again for a time. See the year-by-year table.');
   flag.hidden = !flags.length;
   flag.textContent = flags.join(' ');
 

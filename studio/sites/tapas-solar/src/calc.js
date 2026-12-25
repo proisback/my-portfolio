@@ -5,6 +5,8 @@ export const MIN_KW = 1;
 export const LARGE_KW = 500;
 export const INVERTER_YEAR = 12; // the one inverter replacement in 25 years
 export const LOW_YIELD = 0.85; // the cautious case shown beside payback
+// Upper bounds on the constants: beyond these the answer stops meaning anything.
+export const LIMITS = { genPerKw: 8, costPerKw: 300000, tariff: 50, areaPerKw: 400 };
 export const MAX_BILL = 10000000; // rupees a month
 export const MAX_UNITS = 1000000; // kWh a month
 export const MAX_AREA = 500000; // sq ft
@@ -37,10 +39,10 @@ export const DEFAULTS = {
 export function estimate(s) {
   const problems = [];
   const bad = (v) => !Number.isFinite(v) || v <= 0;
-  if (bad(s.genPerKw)) problems.push('genPerKw');
-  if (bad(s.costPerKw)) problems.push('costPerKw');
-  if (bad(s.tariff)) problems.push('tariff');
-  if (bad(s.areaPerKw)) problems.push('areaPerKw');
+  if (bad(s.genPerKw) || s.genPerKw > LIMITS.genPerKw) problems.push('genPerKw');
+  if (bad(s.costPerKw) || s.costPerKw > LIMITS.costPerKw) problems.push('costPerKw');
+  if (bad(s.tariff) || s.tariff > LIMITS.tariff) problems.push('tariff');
+  if (bad(s.areaPerKw) || s.areaPerKw > LIMITS.areaPerKw) problems.push('areaPerKw');
   if (!Number.isFinite(s.tariffRise) || s.tariffRise < 0 || s.tariffRise > 15) problems.push('tariffRise');
   if (!Number.isFinite(s.degradation) || s.degradation < 0 || s.degradation > 5) problems.push('degradation');
   if (!Number.isFinite(s.fixedShare) || s.fixedShare < 0 || s.fixedShare > 60) problems.push('fixedShare');

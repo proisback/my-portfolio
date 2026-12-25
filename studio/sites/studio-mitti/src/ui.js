@@ -155,6 +155,7 @@ export function initUI({ estimator, form }) {
       return needle ? index.filter((x) => (x.label + ' ' + (x.hint || '')).toLowerCase().includes(needle)).slice(0, 8) : [];
     },
     drawer: sheets.map((s) => ({ label: s.name, hint: s.no, href: '#' + s.id })),
+    actionIcon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-5L16 4.2l3.8 3.8L9 18.8z"/><path d="M13.6 6.6l3.8 3.8"/></svg>',
     labels: { action: 'Start a project', search: 'Find a sheet, project or term', menu: 'Sheets' },
     onChange: (id) => {
       const s = sheets.find((x) => x.id === id);
@@ -162,6 +163,14 @@ export function initUI({ estimator, form }) {
       if (s && t) t.textContent = `${s.no}  ${s.name}`;
     },
   });
+
+  // The action button keeps its full name for assistive tech; on phones it shows icon and "Start".
+  const act = document.querySelector('.sn-action');
+  if (act) {
+    act.setAttribute('aria-label', 'Start a project');
+    const lab = act.querySelector('span');
+    if (lab) { lab.textContent = 'Start'; const more = document.createElement('i'); more.textContent = ' a project'; lab.append(more); }
+  }
 
   // A dot on Brief when the visitor has changed the estimate it carries. It clears when they get there.
   estimator.onChange((state, byUser) => { if (byUser && state && state.e.ok) nav.setBadge('enquire', { dot: true }); });

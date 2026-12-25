@@ -75,7 +75,8 @@ export function estimate(input, a = DEFAULTS) {
   const high = roundMoney(mid * (1 + a.spread.high / 100));
 
   const raw = a.split[input.type].map((v) => Math.max(0, Number(v) || 0));
-  const sum = raw.reduce((x, y) => x + y, 0) || 1;
+  const total = raw.reduce((x, y) => x + y, 0);
+  const sum = total || 1;
   const parts = PARTS.map(([key, label], i) => {
     const share = raw[i] / sum;
     return { key, label, pct: share * 100, low: low * share, high: high * share };
@@ -89,6 +90,6 @@ export function estimate(input, a = DEFAULTS) {
 
   return {
     ok: true, area, rate, mult, mid, low, high, parts,
-    splitSum: sum, months: [mLow, mHigh], perSqft: [low / area, high / area],
+    splitSum: total, months: [mLow, mHigh], perSqft: [low / area, high / area],
   };
 }

@@ -32,8 +32,7 @@
   <nav data-studio-nav aria-label="Page sections">
     <ul>
       <li><a href="#walk" data-icon-anim="draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19l6-9 4 5 3-4 7 8"/><path d="M4 21h16"/></svg><span>The walk</span></a></li>
-      <li><a href="#match" data-icon-anim="bounce"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h11"/><path d="M4 18h6"/></svg><span>Match</span></a></li>
-      <li><a href="#how" data-icon-anim="draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 9h6"/><path d="M9 13h6"/></svg><span>How</span></a></li>
+            <li><a href="#how" data-icon-anim="draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 9h6"/><path d="M9 13h6"/></svg><span>How</span></a></li>
       <li><a href="#request" data-icon-anim="bounce"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg><span>Request</span></a></li>
     </ul>
   </nav>
@@ -60,7 +59,7 @@
         <div><dt>Sheet</dt><dd>HR 06, Kullu and Lahaul</dd></div>
         <div><dt>Drawn as</dt><dd>100 ridge lines, south to north</dd></div>
         <div><dt>Marked</dt><dd><span class="hero__key" aria-hidden="true"></span>Hampta Pass route, about {{routeKm}} km</dd></div>
-        <div><dt>Highest</dt><dd>Hampta Pass, 4,270 m, on day 3</dd></div>
+        <div><dt>Highest</dt><dd>Hampta Pass, about 4,270 m, on day 3</dd></div>
         <div><dt>Season</dt><dd>March to November, Saturday departures</dd></div>
         <div><dt>Note</dt><dd>Illustrative terrain, not for navigation</dd></div>
       </dl>
@@ -73,7 +72,7 @@
     <section class="walk" id="walk" data-nav-label="The walk" aria-labelledby="walk-h">
       <div class="walk__intro">
         <h2 id="walk-h">Hampta Pass, day by day</h2>
-        <p>Five days from a birch valley in Kullu, over a 4,270 m pass, into the cold desert of Lahaul. This is the trek most of our first-timers choose, so here is all of it before you decide.
+        <p>Five days from a birch valley in Kullu, over a 4,270 m pass, into the cold desert of Lahaul. This is our most walked route. It is not the gentlest first trek: that is {{gentlest}}. Here is all of it before you decide. Distances and heights are approximate.
           <span class="walk__how walk__how--3d">Scroll to walk the route, or drag the height profile.</span>
           <span class="walk__how walk__how--flat">Drag the height profile to move along the route.</span>
         </p>
@@ -102,7 +101,7 @@
             <p class="walk__ref walk__ref--tr" aria-hidden="true">77&deg;22&prime; E</p>
           </div>
 
-          <ol class="daylog" aria-label="Hampta Pass day log">
+          <ol class="daylog" aria-label="Hampta Pass day log, approximate distances and heights">
           {{dayRows}}
           </ol>
 
@@ -110,6 +109,7 @@
             <div class="scrub__readout" aria-hidden="true">
               <span class="scrub__km">0.0 km</span>
               <span class="scrub__ele">2,900 m</span>
+              <span class="scrub__approx">approximate</span>
             </div>
             <div class="scrub__plot" data-no-swipe role="slider" tabindex="0" aria-label="Position on the Hampta Pass route" aria-valuemin="0" aria-valuemax="{{routeKm}}" aria-valuenow="0" aria-valuetext="Start, Jobra, 2,900 metres">
               <svg class="scrub__svg" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
@@ -178,12 +178,12 @@
 
           <div class="q">
             <div class="pk-slider" id="alt-slider">
-              <label for="m-alt">Highest you have ever been</label>
+              <label for="m-alt">Highest you have slept or walked</label>
               <output for="m-alt" id="m-alt-out">2,400 m</output>
               <input id="m-alt" name="highest" type="range" min="0" max="5500" step="100" value="2400" aria-describedby="m-alt-hint">
               <div class="pk-slider-scale"><span>Sea level</span><span>5,500 m</span></div>
             </div>
-            <p class="hint" id="m-alt-hint">On foot or by road. Manali is about 2,050 m, Shimla 2,200 m, Leh 3,500 m. Type the exact figure in the box if you know it.</p>
+            <p class="hint" id="m-alt-hint">Count nights and walks only. A drive or a flight over a high pass does not count: the body adjusts by spending time up there. A night in Manali is about 2,050 m, Shimla 2,200 m, Leh 3,500 m. Type the exact figure in the box if you know it.</p>
           </div>
 
           <fieldset class="q">
@@ -210,7 +210,7 @@
                 <label for="a-sleep">Rise in sleeping height above 3,000 m that we flag, in metres</label>
                 <input id="a-sleep" name="sleepGuide" type="number" min="300" max="1000" step="50" value="500" inputmode="numeric">
               </div>
-              <p class="hint">A trek is ruled out if it is out of season, longer than your leave, two fitness steps beyond you, or full for your group in that month. It is also ruled out if it climbs more than the step above, unless its highest camp is at or below 3,500 m: then it is offered as a first step with conditions, and its fit stops at 60. The rest are ranked out of 100: altitude 30, fitness 25, leave 20, month 15, cold nights 10. A step of more than 1,500 m stops the fit at 75. The height notes are about <button type="button" class="term" data-pk-tip="Acute mountain sickness: headache, nausea and poor sleep from gaining height faster than the body adjusts.">AMS</button>. Night temperatures are approximate house figures for the high camp, not forecasts. The defaults are our house rules, shown for illustration. They are not medical advice.</p>
+              <p class="hint">A trek is ruled out if it is out of season, longer than your leave, two fitness steps beyond you, or full for your group in that month. Being one fitness step short is accepted only on the two easier grades. A trek is also ruled out if it climbs more than the step above, unless its highest camp is at or below 3,500 m and you already have the fitness it asks for: then it is offered as a first step with conditions, one more day is counted for the early night, and its fit stops at 60. The rest are ranked out of 100: altitude 30, fitness 25, leave 20, month 15, cold nights 10. A step of more than 1,500 m stops the fit at 75. The height notes are about <button type="button" class="term" data-pk-tip="Acute mountain sickness: headache, nausea and poor sleep from gaining height faster than the body adjusts.">AMS</button>. Night temperatures are approximate house figures for the high camp, not forecasts. The defaults are our house rules, shown for illustration. They are not medical advice.</p>
               <p class="assume__actions"><button type="button" class="link" id="a-reset">Put the house rules back</button> <button type="button" class="link" id="m-reset">Start the six answers again</button></p>
             </div>
           </details>
@@ -230,6 +230,15 @@
             </ol>
             <p class="cmp__note">Each profile is drawn to its own length. The small bar marks the highest camp. Heights are approximate and illustrative, not for navigation.</p>
           </figure>
+          <aside class="newhigh" id="match-safety" aria-labelledby="newhigh-h">
+            <h4 id="newhigh-h">If you have not slept above {{newToHeight}} before</h4>
+            <ul>
+              <li>Talk to a doctor before you ask for a place if you have a heart or lung condition.</li>
+              <li>On the trek, tell a leader as soon as you notice a headache, nausea, dizziness, unusual tiredness or a bad night. Early is better than certain.</li>
+              <li>If symptoms get worse, the treatment is to go down. A leader goes down with you.</li>
+            </ul>
+            <p class="newhigh__note">This applies on every trek here, including the easiest. General information, not medical advice.</p>
+          </aside>
           <div class="empty" id="match-empty" hidden>
             <p class="empty__h">Nothing fits those answers.</p>
             <p id="match-empty-why"></p>
@@ -254,7 +263,7 @@
           <div><dt>Ten trekkers</dt><dd>Never eleven. Ten people move at one pace, fit round one kitchen tent, and can all be counted at a glance in cloud.</dd></div>
           <div><dt>Two leaders</dt><dd>One walks at the front and one at the back. Both carry a first-aid kit and a <button type="button" class="term" data-pk-tip="A clip for the fingertip that reads blood oxygen and pulse. Leaders use it each evening above 3,000 m.">pulse oximeter</button>. Either one can turn the group around.</dd></div>
           <div><dt>A turn-back time</dt><dd>Every pass day has a time by which we must be on top. If we are not, we go down. It is set the night before and nobody votes on it.</dd></div>
-          <div><dt>Slow height</dt><dd>Above 3,000 m we plan each night no more than 500 m higher than the last. {{overCount}} of our six routes go over that on one night, because that is where the water and the flat ground are. Each trek page names the night. Both leaders check everyone that evening, and <button type="button" class="term" data-pk-tip="The body adjusting to thinner air. It takes days, not hours, and cannot be trained for at sea level.">acclimatisation</button> decides who goes higher, not the plan.</dd></div>
+          <div><dt>Slow height</dt><dd>Above 3,000 m the usual guide is to sleep no more than 500 m higher than the night before. {{overCount}} of our six routes go over that on one night, because that is where the water and the flat ground are. Each trek page prints its largest rise from its own day table, names the night, and says what the days either side of it are. Both leaders check everyone that evening, and <button type="button" class="term" data-pk-tip="The body adjusting to thinner air. It takes days, not hours, and cannot be trained for at sea level.">acclimatisation</button> decides who goes higher, not the plan.</dd></div>
           <div><dt>Not this time</dt><dd>If the matcher or a leader says a trek does not fit you this year, we say which one does and what would change the answer.</dd></div>
         </dl>
 

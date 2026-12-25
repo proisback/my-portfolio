@@ -121,7 +121,12 @@ export function initUi({ getEstimate, setSun }) {
   ];
   const nav = initNav($('[data-studio-nav]'), {
     title: 'Tapas Solar estimate',
+    // This site's main action is the estimate, so the button carries a small
+    // calculator, not the kit's plus.
+    actionIcon: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="5" y="3" width="14" height="18"/><path d="M8 7h8M8 11.5h2M11 11.5h2M14 11.5h2M8 14.5h2M11 14.5h2M14 14.5h2M8 17.5h5M14 17.5h2"/></svg>',
+    labels: { action: 'Your estimate' },
     actions: [
+      { label: 'See your estimate', href: '#results' },
       { label: 'Request a roof survey', href: '#survey' },
       { label: 'Open the assumptions', onSelect: () => openAssumptions() },
       { label: 'Print this estimate', onSelect: () => window.print() },

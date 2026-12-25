@@ -1,5 +1,5 @@
 // Playwright checks for the studio nav kit. Needs the shared dev server on port 5180.
-// Run: node nav.check.cjs [phone|desktop|other|fixes|wide]   (no argument runs everything)
+// Run: node nav.check.cjs [phone|desktop|other|fixes|wide|edge]   (no argument runs everything)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const URL = 'http://127.0.0.1:5180/shared/nav/demo.html';
@@ -747,6 +747,29 @@ async function wideSuite(browser) {
   await a.ctx.close();
 }
 
+// The attached wide bar used to sit 1 px outside the viewport on each side to hide its side borders.
+async function edgeSuite(browser) {
+  const G = 'edge';
+  for (const rm of ['reduce', 'no-preference']) {
+    const a = await open(browser, 'desktop', { reducedMotion: rm });
+    for (const theme of ['neutral', 'technical', 'soft']) {
+      await a.theme(theme);
+      for (const w of [1024, 1280, 1440, 1920]) {
+        await a.page.setViewportSize({ width: w, height: 800 }); await sleep(200);
+        const v = await a.ev(() => {
+          const de = document.documentElement, ul = document.querySelector('[data-studio-nav] > ul'), r = ul.getBoundingClientRect(), cs = getComputedStyle(ul);
+          scrollBy(5, 0); const x = scrollX; scrollBy(-5, 0);
+          return { sw: de.scrollWidth, cw: de.clientWidth, x, l: r.left, r: r.right, t: r.top, b: r.bottom, line: cs.borderBottomWidth, side: cs.borderRightWidth };
+        });
+        rec(G, `${rm === 'reduce' ? 'reduced motion' : 'motion on'}, ${theme} ${w}px: no sideways scroll and the bar is inside the viewport`,
+          v.sw === v.cw && v.x === 0 && v.l >= 0 && v.r <= v.cw && v.t >= 0 && v.b === 61 && v.line === '1px',
+          `scrollWidth=${v.sw} clientWidth=${v.cw} scrollX after a sideways nudge=${v.x} bar x=${v.l} to ${v.r}, y=${v.t} to ${v.b} bottom line=${v.line} side border=${v.side}`);
+      }
+    }
+    await a.ctx.close();
+  }
+}
+
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch();
@@ -757,6 +780,7 @@ async function wideSuite(browser) {
     if (!only || only === 'other') await otherSuites(browser);
     if (!only || only === 'fixes') await fixSuite(browser);
     if (!only || only === 'wide') await wideSuite(browser);
+    if (!only || only === 'edge') await edgeSuite(browser);
   } catch (e) { console.log('SUITE ERROR', e.stack); rec('runner', 'suite crashed', false, e.message.split('\n')[0]); }
   await browser.close();
   rec('console', 'no console errors or page errors in any run', errors.length === 0, errors.slice(0, 5).join(' || '));

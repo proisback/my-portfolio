@@ -1,7 +1,9 @@
 /* Vajra Forge & Flange. Layout idiom: an engineering drawing sheet. */
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--top) + var(--s-4)); -webkit-text-size-adjust: 100%; }
+html { scroll-padding-top: calc(var(--top) + var(--s-4)); -webkit-text-size-adjust: 100%; }
+/* Gliding starts only once the page has settled, so a reload or a shared #link lands in place at once. */
+html.is-settled { scroll-behavior: smooth; }
 body {
   margin: 0; padding: var(--frame);
   background: var(--ground); color: var(--text-2);
@@ -34,7 +36,7 @@ h3 { font-size: var(--fs-6); line-height: 1.1; }
 /* ---------- Sheet frame with zone marks ---------- */
 .frame { position: fixed; inset: 0; z-index: 60; pointer-events: none; border: var(--frame) solid var(--ground); }
 .frame::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--steel-dim); }
-.frame__zones { position: absolute; display: flex; font: 500 9px/1 var(--mono); color: var(--steel); }
+.frame__zones { position: absolute; display: flex; font: 500 var(--fs-0)/1 var(--mono); color: var(--steel); }
 .frame__zones span { flex: 1; display: grid; place-items: center; }
 .frame__zones--top { left: 0; right: 0; top: calc(var(--frame) * -1); height: var(--frame); }
 .frame__zones--top span + span { border-left: 1px solid var(--steel-dim); }
@@ -50,7 +52,7 @@ h3 { font-size: var(--fs-6); line-height: 1.1; }
 .sn-drawer small, .sn-search small { font-family: var(--mono); font-size: var(--fs-1); }
 .sn-badge { font-family: var(--mono); font-size: var(--fs-0); min-width: 20px; height: 20px; line-height: 20px; background: var(--blue-hi); color: var(--ground); }
 .sn-ind { height: 2px; }
-.brand { display: inline-flex; align-items: center; gap: var(--s-3); min-height: var(--ctl); text-decoration: none; color: var(--paper); }
+.brand { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-3); min-height: var(--ctl); min-width: var(--ctl); text-decoration: none; color: var(--paper); }
 .brand svg { width: 28px; height: 28px; stroke-width: 2; }
 .brand__name { font-size: var(--fs-3); line-height: 1.05; letter-spacing: 0.01em; white-space: nowrap; }
 .brand__name span { display: block; font-weight: 500; font-stretch: 100%; color: var(--steel); font-size: var(--fs-1); letter-spacing: 0.06em; }
@@ -261,7 +263,7 @@ dt > .lblrow { display: inline-flex; margin-bottom: 0; min-height: 0; vertical-a
 .cfg__ctrl { display: grid; gap: var(--s-4); align-content: start; }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-3); }
 .num__box, .sel__box, .fld input, .fld textarea {
-  display: flex; align-items: stretch; height: var(--ctl); background: var(--ground-2);
+  display: flex; align-items: stretch; height: calc(var(--ctl) + 2px); background: var(--ground-2); /* 44 px inside the 1 px border */
   border: 1px solid var(--steel-dim); border-radius: var(--r);
 }
 .num__box:hover, .sel__box:hover, .fld input:hover, .fld textarea:hover { border-color: var(--steel); }
@@ -269,7 +271,7 @@ dt > .lblrow { display: inline-flex; margin-bottom: 0; min-height: 0; vertical-a
 .num__box input { flex: 1; min-width: 0; width: 100%; background: none; border: 0; padding: 0 0 0 var(--s-2); font: 500 var(--fs-3)/1 var(--mono); color: var(--paper); text-align: right; appearance: textfield; -moz-appearance: textfield; }
 .num__box input::-webkit-outer-spin-button, .num__box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .num__box input:focus { outline: none; }
-.num__unit { display: grid; place-items: center; padding: 0 var(--s-2) 0 var(--s-1); font: 400 var(--fs-0)/1 var(--mono); color: var(--steel); white-space: nowrap; }
+.num__unit { cursor: text; display: grid; place-items: center; padding: 0 var(--s-2) 0 var(--s-1); font: 400 var(--fs-0)/1 var(--mono); color: var(--steel); white-space: nowrap; }
 .num__box button { flex: 0 0 var(--ctl); background: none; border: 0; font: 500 var(--fs-4)/1 var(--mono); color: var(--steel); }
 .num__box button:first-child { border-right: 1px solid var(--line); }
 .num__box button:last-child { border-left: 1px solid var(--line); }
@@ -328,8 +330,8 @@ dt > .lblrow { display: inline-flex; margin-bottom: 0; min-height: 0; vertical-a
 .dwg .dim text, .dwg .cap { font: 500 12px var(--mono); fill: currentColor; }
 .dwg .dim text { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
 .dwg .arw { fill: currentColor; stroke: none; }
-.dwg .cap { font-size: 11px; letter-spacing: 0.12em; }
-@media (max-width: 759px) { .sheetpaper .dwg .dim text { font-size: 13px; } }
+.dwg .cap { letter-spacing: 0.1em; }
+@media (max-width: 1023px) { .sheetpaper .dwg .dim text, .sheetpaper .dwg .cap { font-size: 13px; } }
 .titleblock { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--blue); }
 .titleblock > div { padding: var(--s-1) var(--s-2); border-top: 1px solid var(--blue); }
 .titleblock > div + div:not(.titleblock__wide + div) { border-left: 1px solid var(--blue); }
@@ -502,7 +504,7 @@ dt > .lblrow { display: inline-flex; margin-bottom: 0; min-height: 0; vertical-a
 
 /* ---------- Reduced motion: nothing travels. shared/motion.css shortens every duration; the 3D snaps between stages. ---------- */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html.is-settled { scroll-behavior: auto; }
   .btn:active { transform: none; }
 }
 
@@ -519,3 +521,11 @@ dt > .lblrow { display: inline-flex; margin-bottom: 0; min-height: 0; vertical-a
   .btn { border: 1px solid ButtonText; }
   .sheetpaper, .done, .stage__sheet .dwg { forced-color-adjust: none; }
 }
+
+/* Units move from inside the box to the label in the configurator, so five-character values (406.4) never clip. */
+.cfg__ctrl .num__unit { display: none; }
+.cfg__ctrl .num label::after { content: ', mm'; color: var(--steel); }
+.cfg__ctrl .num[data-field="n"] label::after { content: ', holes'; }
+.cfg__ctrl .num[data-field="qty"] label::after { content: ', pcs'; }
+.cfg__ctrl .num[data-field="density"] label::after { content: ', kg/m\00b3'; }
+.cfg__ctrl .num__box input { padding-inline: var(--s-1); text-align: center; }

@@ -20,8 +20,15 @@ function localDate(iso) {
 }
 const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
+// Visits happen in Pune, so "tomorrow" is worked out in India time (UTC+5:30)
+// whatever the visitor's own clock says.
+export function indiaToday() {
+  const d = new Date(Date.now() + 5.5 * 3600 * 1000);
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+
 // The single validation function. The same rules would run again on a server.
-export function validate(input, today = new Date()) {
+export function validate(input, today = indiaToday()) {
   const v = Object.fromEntries(FIELDS.map((k) => [k, clean(input[k]).slice(0, MAX[k])]));
   const errors = {};
   if (v.name.length < 2) errors.name = 'Enter your name so the engineer knows who to ask for.';
@@ -57,7 +64,7 @@ export function initForm({ getEstimate, ui }) {
   let busy = false;
 
   // Date limits for the native picker.
-  const now = new Date();
+  const now = indiaToday();
   el.date.min = isoOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
   el.date.max = isoOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 90));
 

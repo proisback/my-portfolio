@@ -21,7 +21,7 @@ const CAMS_WIDE = [
 ];
 const CAMS = [
   [400, 440, 480, 440],
-  [-20, 380, 440, 404],
+  [-62, 380, 440, 404],
   [150, 470, 420, 386],
   [90, 280, 560, 515],
   [495, 300, 440, 405],
@@ -40,7 +40,7 @@ export function initSection() {
   const slider = document.getElementById('sun-time');
   const el = (k) => document.querySelectorAll(`[data-sun="${k}"]`);
   const beam = el('beam')[0], mask = el('mask')[0], lit = el('lit')[0], mark = el('mark')[0];
-  const clockEl = document.getElementById('sun-clock'), metresEl = el('metres')[0], wallEl = el('wall')[0], rayEl = el('ray')[0];
+  const clockEl = document.getElementById('sun-clock'), metresEl = el('metres')[0], wallEl = el('wall')[0], westEl = el('west')[0], rayEl = el('ray')[0];
   let nearMode = false;
   let sunT = Number(slider.value);
   let manual = false;
@@ -56,9 +56,10 @@ export function initSection() {
     mark.setAttribute('transform', `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})`);
     rayEl.setAttribute('d', rayPath(s.dir));
     wallEl.textContent = s.wallMetres.toFixed(1);
+    westEl.textContent = s.westMetres.toFixed(1);
     if (document.activeElement !== clockEl) clockEl.value = clock(sunT);
     metresEl.textContent = s.litMetres.toFixed(1);
-    slider.setAttribute('aria-valuetext', `${clock(sunT)}, direct sun on ${s.litMetres.toFixed(1)} metres of paving and ${s.wallMetres.toFixed(1)} metres of the east wing's wall`);
+    slider.setAttribute('aria-valuetext', `${clock(sunT)}, direct sun on ${s.litMetres.toFixed(1)} metres of paving, ${s.westMetres.toFixed(1)} metres of the west wall and ${s.wallMetres.toFixed(1)} metres of the east wing's wall`);
     if (!fromSlider) slider.value = String(Math.round(sunT * 4) / 4);
   }
   slider.addEventListener('input', () => { manual = true; setSun(Number(slider.value), true); });
@@ -122,7 +123,31 @@ export function initSection() {
     const cams = isNarrow ? CAMS : CAMS_WIDE;
     const vb = top >= 0 ? mix(top === 0 ? cams[0] : cams[top - 1], cams[top], top === 0 ? 1 : ease(clamp(topT / 0.6))) : cams[0];
     const s = vb.map((v) => v.toFixed(1)).join(' ');
-    if (s !== lastVB) { svg.setAttribute('viewBox', s); lastVB = s; }
+    if (s !== lastVB) { svg.setAttribute('viewBox', s); lastVB = s; fitLabels(vb, isNarrow); }
+  }
+
+  // Labels are never drawn smaller than 11.5 px, whatever the zoom. On the phone
+  // close-ups a label that would be cut by the edge of the frame is hidden whole.
+  const texts = [...svg.querySelectorAll('text')];
+  let lastTx = '';
+  function fitLabels(vb, isNarrow) {
+    const fw = svg.clientWidth, fh = svg.clientHeight;
+    if (!fw || !fh) return;
+    const scale = Math.min(fw / vb[2], fh / vb[3]);
+    const tx = Math.max(21, 11.5 / scale).toFixed(1);
+    if (tx !== lastTx) { svg.style.setProperty('--tx', tx + 'px'); lastTx = tx; }
+    if (!isNarrow) { if (svg.dataset.trim) { texts.forEach((t) => { t.style.visibility = ''; }); delete svg.dataset.trim; } return; }
+    svg.dataset.trim = '1';
+    // what is actually on screen: the view box, plus the letterbox either side of it
+    const w = fw / scale, h = fh / scale;
+    const x0 = vb[0] - (w - vb[2]) / 2 + 3, y0 = vb[1] - (h - vb[3]) / 2 + 3, x1 = x0 + w - 6, y1 = y0 + h - 6;
+    for (const t of texts) {
+      if (t.closest('[data-sun="mark"]')) continue;
+      const b = t.getBBox();
+      const inside = b.x >= x0 && b.x + b.width <= x1 && b.y >= y0 && b.y + b.height <= y1;
+      const want = inside ? '' : 'hidden';
+      if (t.style.visibility !== want) t.style.visibility = want;
+    }
   }
 
   function request() {
@@ -139,7 +164,7 @@ export function initSection() {
   window.addEventListener('scroll', request, { passive: true });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) request(); });
   window.addEventListener('pageshow', request);
-  window.addEventListener('resize', request, { passive: true });
+  window.addEventListener('resize', () => { lastVB = ''; request(); }, { passive: true });
   narrow.addEventListener('change', request);
   document.documentElement.classList.add('is-scrolled');
   active = true;

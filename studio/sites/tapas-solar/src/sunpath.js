@@ -62,7 +62,7 @@ export function initSunpath({ reduced, initial, getEstimate, onChange, notices }
         scene.setArray(share);
         lastShare = share;
         $('#stage-tag').textContent = result.status === 'ok'
-          ? `Typical 16 m by 10 m roof with ${Math.round(share * 100)}% of its usable area filled, as in your estimate. Panels tilted 15\u00B0 south.`
+          ? `Typical 16 m by 10 m roof with ${Math.round(share * 100)}% of its usable area filled, as in your estimate. Panels show the share of roof used, not a panel count. Tilted 15\u00B0 south.`
           : 'Typical 16 m by 10 m roof, panels tilted 15\u00B0 south.';
       }
       scene.update(state);
@@ -159,7 +159,8 @@ export function initSunpath({ reduced, initial, getEstimate, onChange, notices }
   let loading = false;
   let told = false;
   const io = new IntersectionObserver((entries) => {
-    onScreen = entries[0].isIntersecting;
+    // Several entries can arrive together; the last one is the current state.
+    onScreen = entries[entries.length - 1].isIntersecting;
     if (onScreen) { onScroll(); loadScene(false); }
   }, { rootMargin: '500px 0px' });
   io.observe(section);

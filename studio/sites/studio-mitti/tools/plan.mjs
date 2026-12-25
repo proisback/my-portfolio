@@ -43,6 +43,7 @@ export function planSVG(project, { large = false, id = '' } = {}) {
   let inner = '', outer = '', erase = '', thin = '', hair = '', court = '', labels = '';
   const doors = new Map(solid.map((q) => [q, 0]));   // ways into each room, checked below
   const count = (q) => doors.has(q) && doors.set(q, doors.get(q) + 1);
+  const links = [];                                   // every door and courtyard opening, as a pair of rooms
   const barred = (a, b) => (project.walls || []).some(([i, j]) => (rooms[i] === a && rooms[j] === b) || (rooms[i] === b && rooms[j] === a));
   const entry = project.entry ? { ...project.entry, room: rooms[project.entry.room] } : null;
   const party = project.party || [];
@@ -63,7 +64,7 @@ export function planSVG(project, { large = false, id = '' } = {}) {
     if (e.side === 'right' || e.side === 'bottom') {
       for (const [p, q, other] of shared) {
         if (q - p < 1.5 || barred(e.room, other)) continue;
-        count(e.room); count(other);
+        count(e.room); count(other); links.push([e.room, other]);
         const a = p + 0.45, b = a + 0.9;
         erase += seg(e, a, b);
         if (e.o === 'h') {
@@ -76,9 +77,9 @@ export function planSVG(project, { large = false, id = '' } = {}) {
       }
     }
     // wide openings onto a courtyard
-    for (const [p, q] of toCourt) {
+    for (const [p, q, yard] of toCourt) {
       if (q - p < 2) continue;
-      count(e.room);
+      count(e.room); links.push([e.room, yard]);
       const w = Math.min(2.4, q - p - 1);
       const a = (p + q) / 2 - w / 2, b = a + w;
       erase += seg(e, a, b);
@@ -129,12 +130,22 @@ export function planSVG(project, { large = false, id = '' } = {}) {
     court += `<circle class="pl-tree" cx="${r(cx)}" cy="${r(cy)}" r="${r(rad)}"/><circle class="pl-tree" cx="${r(cx)}" cy="${r(cy)}" r="${r(rad * 0.18)}"/><path class="pl-hair" d="M${r(cx - rad)} ${r(cy)}h${r(rad * 2)}M${r(cx)} ${r(cy - rad)}v${r(rad * 2)}"/>`;
   }
 
+  // Label size in drawing units, from the plan's width, so it is at least 11 px at the
+  // narrowest the plan is ever shown (about 270 px).
+  const FS = large ? Math.max(6.2, Math.round(((W * U + 68) * 11.6 / 270) * 10) / 10) : 6;
+  const keys = [];
   if (large) {
     for (const q of rooms) {
       const cx = (q.x + q.w / 2) * U, cy = (q.y + q.d / 2) * U + (q.court ? q.d * U * 0.38 : 3);
-      // a name too long for a narrow room is turned to read up the page, as on a working drawing
-      const turn = q.w * U < q.name.length * 4.2 + 6 ? ` transform="rotate(-90 ${r(cx)} ${r(cy - 2)})"` : '';
-      labels += `<text class="pl-label" x="${r(cx)}" y="${r(cy)}" text-anchor="middle"${turn}>${q.name}</text>`;
+      // A name is set across the room if it fits, up the page if the room is narrow but deep
+      // (as on a working drawing), and shortened with a key under the plan if neither fits.
+      const need = (name) => name.length * FS * 0.64 + 3;
+      let name = q.name, turn = '';
+      if (need(name) > q.w * U) {
+        if (need(name) <= q.d * U) turn = ` transform="rotate(-90 ${r(cx)} ${r(cy - 2)})"`;
+        else { name = q.name.slice(0, 3) + '.'; if (!keys.includes(`${name} = ${q.name}`)) keys.push(`${name} = ${q.name}`); }
+      }
+      labels += `<text class="pl-label" x="${r(cx)}" y="${r(cy)}" text-anchor="middle"${turn}>${name}</text>`;
     }
   }
 
@@ -144,6 +155,22 @@ export function planSVG(project, { large = false, id = '' } = {}) {
     if (!doors.get(q)) throw new Error(`${project.name}: ${q.name} at ${q.x},${q.y} has no door`);
   }
   if (!entry || !entryMark) throw new Error(`${project.name}: no front door`);
+  // Reaching a room is not enough: nobody should cross a bathroom, a kitchen or
+  // someone's bedroom to get to a bedroom or the living room.
+  const passable = (q) => q.court || !/^(Bath|Kitchen|Bed|Store)$/.test(q.name);
+  const seen = new Set([entry.room]);
+  const queue = [entry.room];
+  while (queue.length) {
+    const a = queue.shift();
+    if (a !== entry.room && !passable(a)) continue;
+    for (const [x, y] of links) {
+      const b = x === a ? y : y === a ? x : null;
+      if (b && !seen.has(b)) { seen.add(b); queue.push(b); }
+    }
+  }
+  for (const q of solid) {
+    if (/^(Bed|Living)$/.test(q.name) && !seen.has(q)) throw new Error(`${project.name}: ${q.name} at ${q.x},${q.y} can only be reached through a bathroom, kitchen or bedroom`);
+  }
 
   const pad = large ? 12 : 8;
   const extraR = large ? 44 : 0;
@@ -154,11 +181,12 @@ export function planSVG(project, { large = false, id = '' } = {}) {
     const nx = W * U + 30, ny = 22;
     furniture += `<g class="pl-north" transform="rotate(${project.north || 0} ${nx} ${ny})"><circle cx="${nx}" cy="${ny}" r="12"/><path class="pl-fillink" d="M${nx} ${ny - 17}l5.5 17h-11z"/><path d="M${nx} ${ny}v12"/><text x="${nx}" y="${ny - 21}" text-anchor="middle">N</text></g>`;
     const by = D * U + 26;
+    if (keys.length) furniture += `<text class="pl-key" x="84" y="${by + 3}">${keys.join(', ')}</text>`;
     furniture += `<g class="pl-bar"><path class="pl-fillink" d="M0 ${by}h10v3h-10zM20 ${by}h30v3h-30z"/><path d="M0 ${by}h50v3h-50z"/><text x="0" y="${by - 4}" text-anchor="middle">0</text><text x="20" y="${by - 4}" text-anchor="middle">2</text><text x="50" y="${by - 4}" text-anchor="middle">5 m</text></g>`;
   }
   const label = large ? `role="img" aria-label="Floor plan of ${project.name}: ${solid.length} rooms${courts.length ? ' around a courtyard' : ''}, ${W} by ${D} metres. The arrow marks the front door."` : 'aria-hidden="true" focusable="false"';
 
-  return `<svg class="plan ${large ? 'plan--large' : 'plan--thumb'}" viewBox="${vb.map(r).join(' ')}" ${label}>
+  return `<svg class="plan ${large ? 'plan--large' : 'plan--thumb'}" viewBox="${vb.map(r).join(' ')}"${large ? ` style="--pl-f:${FS}px"` : ''} ${label}>
   <defs><pattern id="${id}-dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle class="pl-dot" cx="1.5" cy="1.5" r=".55"/><circle class="pl-dot" cx="4.5" cy="4.5" r=".55"/></pattern></defs>
   ${court}<path class="pl-inner" pathLength="1" d="${inner}"/><path class="pl-outer" pathLength="1" d="${outer}"/><path class="pl-erase" d="${erase}"/><path class="pl-thin" d="${thin}"/><path class="pl-hair" d="${hair}"/>${entryMark}${labels}${furniture}
 </svg>`;
