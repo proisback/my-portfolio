@@ -232,9 +232,11 @@ export function footer() {
     <div class="footer-nav reveal">
       <a class="footer-link" href="${href(FOOTER.comic.href)}">${esc(FOOTER.comic.label)}</a>
       <a class="footer-link" href="${href(FOOTER.podcast.href)}">${esc(FOOTER.podcast.label)}</a>
+      <a class="footer-link" href="${href(FOOTER.shelf.href)}">${esc(FOOTER.shelf.label)}</a>
       <span class="footer-social">
         <a class="btn-icon" href="${esc(MAILTO)}" aria-label="Email Prateek">${ICON.mail}</a>
         ${link(PROFILE.linkedin, ICON.linkedin, 'btn-icon', 'aria-label="Prateek on LinkedIn"')}
+        ${link(FOOTER.channel.href, ICON.instagram, 'btn-icon', 'aria-label="Agar Me Iska PM Hota Toh on Instagram"')}
       </span>
     </div>
     <div class="footer-meta mono">

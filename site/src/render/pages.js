@@ -61,7 +61,7 @@ function action(path, label, cls) {
 
 /* ---------- Document shell ---------- */
 
-function doc({ title, description, path, page, body, current = '' }) {
+export function doc({ title, description, path, page, body, current = '', entry = 'page', image = 'og.jpg', head = '' }) {
   const url = SITE.url + path;
   return `<!doctype html>
 <html lang="en">
@@ -77,11 +77,11 @@ function doc({ title, description, path, page, body, current = '' }) {
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${esc(url)}">
-  <meta property="og:image" content="${esc(SITE.url)}og.jpg">
+  <meta property="og:image" content="${esc(SITE.url + image)}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   ${VT_HOOK}
-  <script type="module" src="/src/page.js"></script>
+  ${head}<script type="module" src="/src/${entry}.js"></script>
 </head>
 <body class="pg pg--${page}">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -122,6 +122,8 @@ function footer(current) {
         ${link(PROFILE.calendly, esc(CONTACT.book))}
         ${link(FOOTER.comic.href, esc(FOOTER.comic.label), '', here('comic'))}
         ${link(FOOTER.podcast.href, esc(FOOTER.podcast.label), '', here('podcast'))}
+        ${link(FOOTER.shelf.href, esc(FOOTER.shelf.label), '', here('shelf'))}
+        ${link(FOOTER.channel.href, esc(FOOTER.channel.label))}
         <a href="${href('')}">Back to the flight</a>
       </nav>
       <div class="pg-foot-base mono"><span>${esc(FOOTER.credit)}</span><span>© 2026 ${esc(PROFILE.name)}</span></div>

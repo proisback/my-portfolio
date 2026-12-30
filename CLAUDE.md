@@ -19,7 +19,7 @@ The live site lives in **`site/`** (Vite + Three.js + GSAP, vanilla ES modules, 
 
 * Stack: Vite, Three.js, GSAP (ScrollTrigger), vanilla JS modules, Fontsource fonts. No frameworks. Free tools only.
 * **No 3D model files.** Every object (cities, plane, sidekick) is procedural geometry, so the 3D chunk stays around 200 KB gzipped.
-* All copy lives in **`site/src/content.js`**. Renderers in `site/src/render/` turn it into HTML at build time (every word is in the HTML before JS runs); `site/scripts/generate-pages.mjs` writes `work/<slug>/`, `read/`, `comic/` and `podcast/` pages from it.
+* All copy lives in **`site/src/content.js`**. Renderers in `site/src/render/` turn it into HTML at build time (every word is in the HTML before JS runs); `site/scripts/generate-pages.mjs` writes `work/<slug>/`, `read/`, `comic/`, `podcast/` and `case-studies/` pages from it.
 * Budgets: entry JS under 30 KB gz, 3D chunk under 250 KB gz loaded after first paint, total under 3 MB desktop / 1.5 MB phone.
 * Supabase is reached with a plain `fetch` to its REST API (no SDK).
 
@@ -38,6 +38,18 @@ The live site lives in **`site/`** (Vite + Three.js + GSAP, vanilla ES modules, 
 Legacy files at the repo root (`PRDs/`, `field-guides/`, `products/`, `images/comic-story/`, `rethink-buildathon-2nd-place.pdf`) are copied into the build by the `legacy-assets` plugin in `site/vite.config.js`, so their URLs keep working.
 
 **One resume only:** `Prateek-Mehta-AI-PM-Resume.pdf`, rendered from `resume/resume-ai-pm.html` + `resume/resume-premium.css` (Editorial Gold) via Chrome headless with `--virtual-time-budget=20000`. Keep it to two A4 pages. The old resume URLs (`Prateek-Mehta-PM-Resume.pdf`, `Prateek-Mehta-Product-Resume.pdf`, `Resume.pdf`) are served a copy of that same file at build time, and the `resume/` sources are not published.
+
+## Bookshelf (`case-studies/`)
+
+50 product case studies, titled "Agar Me Iska PM Hota Toh" to match the Instagram channel (@agar.me.iska.pm.hota.toh, linked in the header, on each last page and in both footers), shown as books on three shelves (Live today, Looking back, One decision).
+
+* **User flow:** shelf, click a spine, the book slides out, turns to its cover and opens; scroll, swipe, arrow keys or the two buttons turn pages; last page has PDF, "Book a 30-min intro" and the next book; Esc, X or Back puts it home. `case-studies/<slug>/` is the link to share: it opens that book by itself. `#plain` shows the same words as an ordinary page.
+* **Motion:** one focal moment, the book leaving the shelf (about 1.5 s) and its cover opening. Page turns are a critically damped spring with a speed limit: slow, never bouncy. One scroll gesture turns one page. Closing is quicker than opening. Reduced motion gets a short fade and no flight. Hover moves only the book inside the link, never the link.
+* **Look:** the site's night palette and lamp light; wood shelf; each book has one accent (`--acc`) and a deep partner of the same hue (`--deep`, worked out in `render/shelf.js`). Inside the books: Figtree and Kalam on `#F6EFE2`, the same as the PDFs. Everything on a page is sized in `--u` (1/1080 of a printed page), never below 15 px body text.
+* **Files:** `src/render/shelf.js` (shelf and book pages at build time), `src/shelf.js` (opening, scrolling, history), `src/shelf/book.js` (splits text into pages, draws the curling leaf), `src/shelf/cover.js`, `src/styles/shelf.css`, `tests/shelf.spec.js`.
+* **Content is generated, don't edit it here:** `src/shelf/books.json` and `public/case-studies/` come from the reel project: `python studio/case/web.py [pages] [pics] [pdfs]`. Shelf headings are `SHELF` in `content.js`.
+* **Class names:** book pages use `.bp`. `.pg` belongs to the generated pages' `<body>`; reusing it once cut off the last lines of every page.
+* **When changing sizes or type:** check that no page is clipped at 1440x900, 1280x640, 820x1180, 390x844, 320x568 and 844x390.
 
 ## Notify-me signup
 

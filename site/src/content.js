@@ -933,6 +933,24 @@ export const FOOTER = {
   credit: 'Designed and built by Prateek with Claude Code.',
   comic: { label: 'Read the origin comic', href: 'comic/' },
   podcast: { label: 'Podcast: Stop Trying to Get Hired', href: 'podcast/' },
+  shelf: { label: 'The bookshelf: 50 case studies', href: 'case-studies/' },
+  channel: { label: 'Instagram: Agar Me Iska PM Hota Toh', href: 'https://www.instagram.com/agar.me.iska.pm.hota.toh/' },
+};
+
+// The bookshelf (case-studies/). The books' own words live in
+// src/shelf/books.json, exported from the case study PDFs.
+export const SHELF = {
+  title: 'Agar Me Iska PM Hota Toh',
+  lead: 'Fifty case studies, one question each: what would I do in the product manager\'s chair? Each one is a short read, written from public information, with the sources at the back.',
+  hint: 'Pick a book. Scroll to turn the pages.',
+  watch: 'Watch the reels on Instagram',
+  shelves: [
+    { kind: 'live', title: 'Live today', sub: 'What I would build next.' },
+    { kind: 'past', title: 'Looking back', sub: 'What I would have tried.' },
+    { kind: 'why', title: 'One decision', sub: 'Why it was made, and how to borrow it.' },
+  ],
+  // Shown face out, the way a bookshop does it.
+  faceOut: ['swiggy', 'orkut', 'jeans-watch-pocket'],
 };
 
 export const COMIC = {

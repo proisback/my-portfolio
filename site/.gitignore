@@ -5,6 +5,7 @@ work/
 read/
 comic/
 podcast/
+/case-studies/
 test-results/
 playwright-report/
 .lighthouse/

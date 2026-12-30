@@ -43,11 +43,14 @@ function pageInputs() {
     const file = resolve(root, page, 'index.html');
     if (existsSync(file)) input[page] = file;
   }
-  const work = resolve(root, 'work');
-  if (existsSync(work)) {
-    for (const slug of readdirSync(work)) {
-      const file = resolve(work, slug, 'index.html');
-      if (existsSync(file)) input[`work-${slug}`] = file;
+  for (const dir of ['work', 'case-studies']) {
+    const folder = resolve(root, dir);
+    if (!existsSync(folder)) continue;
+    const index = resolve(folder, 'index.html');
+    if (existsSync(index)) input[dir] = index;
+    for (const slug of readdirSync(folder)) {
+      const file = resolve(folder, slug, 'index.html');
+      if (existsSync(file)) input[`${dir}-${slug}`] = file;
     }
   }
   return input;
@@ -66,7 +69,7 @@ function legacyAssets() {
         let url = decodeURIComponent((req.url || '').split('?')[0]);
         // Vite's dev HTML transform prefixes the base onto absolute <img src>
         // that already carry it; undo the doubling (builds are unaffected).
-        if (url.startsWith(SITE.base + SITE.base.slice(1))) url = url.slice(SITE.base.length - 1);
+        if (url.startsWith(SITE.base + SITE.base.slice(1))) req.url = url = url.slice(SITE.base.length - 1);
         if (!url.startsWith(SITE.base)) return next();
         let rel = url.slice(SITE.base.length);
         if (RESUME_ALIASES.includes(rel)) rel = RESUME;

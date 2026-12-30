@@ -5,6 +5,8 @@ const PAGES = [
   ['work page', 'work/plan-karo-chalo/'],
   ['read', 'read/'],
   ['podcast', 'podcast/'],
+  ['bookshelf', 'case-studies/'],
+  ['book, plain page', 'case-studies/swiggy/#plain'],
 ];
 
 async function expectNoOverflow(page, label) {

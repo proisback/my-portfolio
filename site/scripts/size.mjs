@@ -1,5 +1,5 @@
 // Checks the built bundle against the spec's budgets (run after `npm run build`):
-//   entry JS < 30 KB gzipped, 3D chunk < 250 KB gzipped.
+//   entry JS < 30 KB gzipped, 3D chunk < 250 KB gzipped, bookshelf JS < 45 KB.
 import { readdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join, dirname } from 'node:path';
@@ -14,6 +14,8 @@ const rows = [
   ['entry JS (main-*.js)', pick('main-', '.js'), 30],
   ['3D chunk (flight-*.js)', pick('flight-', '.js'), 250],
   ['CSS (main-*.css)', pick('main-', '.css'), 40],
+  ['bookshelf JS (shelf-*.js)', pick('shelf-', '.js'), 45],
+  ['bookshelf CSS (shelf-*.css)', pick('shelf-', '.css'), 20],
 ];
 let fail = false;
 for (const [label, list, budget] of rows) {

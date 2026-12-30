@@ -7,6 +7,8 @@ const PAGES = [
   ['read', 'read/', '#main'],
   ['comic', 'comic/', '#main'],
   ['podcast', 'podcast/', '#main'],
+  ['bookshelf', 'case-studies/', '#main'],
+  ['book, plain page', 'case-studies/swiggy/#plain', '#main'],
 ];
 
 test.describe('accessibility smoke', () => {
