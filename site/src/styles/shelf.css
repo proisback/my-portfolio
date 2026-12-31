@@ -254,6 +254,12 @@
 .bk-plate { margin-top: 40px; }
 .bk-plate img { width: 100%; height: min(70vw, 440px); object-fit: cover; object-position: 50% 42%; }
 .bk-src .bk-end { margin-top: 64px; }
+/* Plain page on phones: flows run downwards, as in the one-page book. */
+@media (max-width: 640px) {
+  .bk-src .steps ol { grid-auto-flow: row; gap: 18px; }
+  .bk-src .steps li { padding: 9px 12px; }
+  .bk-src .steps li + li::before { left: 50%; top: -13px; width: 7px; height: 7px; transform: translateX(-50%) rotate(135deg); }
+}
 .bk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 36px; }
 .bk-tools [hidden] { display: none; }
 
